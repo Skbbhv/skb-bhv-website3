@@ -9,7 +9,7 @@ import Stripe from 'stripe';
 import { checkAdmin, ADMIN_OWNER_EMAIL } from './_lib/admin.js';
 import { hashPassword, COMPANY_FOOTER_HTML, PACKAGE_NAMES, isValidEmail, normalizeEmail } from './_lib/accounts.js';
 import { issueCertNumber, issuePasNumber, PASSED_TTL_SECONDS, newVerifyCode, ensureVerifyCode, issueEhboNumber, newEhboVerifyCode, EHBO_TTL_SECONDS } from './_lib/numbers.js';
-import { sendCertificateMail } from './_lib/certmail.js';
+import { sendCertificateMail, sendEhboCertificateMail } from './_lib/certmail.js';
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const FROM_EMAIL = process.env.FROM_EMAIL || 'SKB BHV <onboarding@resend.dev>';
@@ -234,13 +234,53 @@ export default async function handler(req, res) {
       const record = {
         id, first, last, birthdate, kwal, jaren,
         passDate: dag, validUntil: eind.toISOString().slice(0, 10),
-        ehboNumber: null, verifyCode: null, pasPrintedAt: null,
+        email: isValidEmail(normalizeEmail(body.email)) ? normalizeEmail(body.email) : null,
+        ehboNumber: null, verifyCode: null, pasPrintedAt: null, certMailAt: null,
         createdAt: new Date().toISOString(), createdBy: 'admin',
       };
       record.ehboNumber = await issueEhboNumber(id);
       record.verifyCode = await newEhboVerifyCode(id);
+      let mail = { sent: false, reason: record.email ? 'Niet verstuurd (uitgezet).' : 'Geen e-mailadres ingevuld.' };
+      if (record.email && body.sendMail !== false) {
+        try { mail = await sendEhboCertificateMail(record); if (mail.sent) record.certMailAt = new Date().toISOString(); }
+        catch (e) { console.error('EHBO-certificaatmail mislukt:', e); mail = { sent: false, reason: 'Versturen mislukt.' }; }
+      }
       await kv.set(`ehbo:${id}`, record, { ex: EHBO_TTL_SECONDS });
-      return res.status(200).json({ ok: true, pas: record });
+      return res.status(200).json({ ok: true, pas: record, mailSent: !!mail.sent, mailReason: mail.reason || null });
+    }
+
+    if (body.action === 'ehboSendCert' || body.action === 'ehboUpdateEmail') {
+      const id = String(body.id || '').slice(0, 40);
+      const rec = id ? await kv.get(`ehbo:${id}`) : null;
+      if (!rec) return res.status(404).json({ error: 'EHBO-pas niet gevonden.' });
+      if (body.action === 'ehboUpdateEmail') {
+        const e = normalizeEmail(body.email);
+        if (e && !isValidEmail(e)) return res.status(400).json({ error: 'Ongeldig e-mailadres.' });
+        rec.email = e || null;
+      }
+      let mail = null;
+      if (body.action === 'ehboSendCert' || body.resend) {
+        try { mail = await sendEhboCertificateMail(rec); if (mail.sent) rec.certMailAt = new Date().toISOString(); }
+        catch (e) { console.error('EHBO-certificaatmail mislukt:', e); mail = { sent: false, reason: 'Versturen mislukt.' }; }
+      }
+      await kv.update(`ehbo:${id}`, rec);
+      return res.status(200).json({ ok: true, pas: rec, mailSent: mail ? !!mail.sent : null, mailReason: mail ? (mail.reason || null) : null });
+    }
+
+    if (body.action === 'updateEmail') {
+      const token = String(body.token || '').slice(0, 40);
+      const rec = token ? await kv.get(`participant:${token}`) : null;
+      if (!rec) return res.status(404).json({ error: 'Deelnemer niet gevonden.' });
+      const e = normalizeEmail(body.email);
+      if (!isValidEmail(e)) return res.status(400).json({ error: 'Ongeldig e-mailadres.' });
+      rec.buyerEmail = e;
+      if (rec.email) rec.email = e;
+      await kv.update(`participant:${token}`, rec);
+      let mail = null;
+      if (body.resend && rec.status === 'passed' && rec.certNumber) {
+        try { mail = await sendCertificateMail(rec, token); } catch (err) { console.error(err); mail = { sent: false, reason: 'Versturen mislukt.' }; }
+      }
+      return res.status(200).json({ ok: true, email: e, mailSent: mail ? !!mail.sent : null, mailReason: mail ? (mail.reason || null) : null });
     }
 
     if (body.action === 'ehboMarkPrinted') {

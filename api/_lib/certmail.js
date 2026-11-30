@@ -56,3 +56,40 @@ export async function sendCertificateMail(record, token) {
   });
   return { sent: true };
 }
+
+// EHBO-certificaat per mail (groen ontwerp). Link naar printbaar certificaat op /c/<code>?certificaat=1
+export async function sendEhboCertificateMail(record) {
+  const recipients = certRecipients(record);
+  if (!recipients.length) return { sent: false, reason: 'Geen e-mailadres bekend.' };
+  if (!resend) return { sent: false, reason: 'E-mail is niet geconfigureerd.' };
+  const siteUrl = (process.env.SITE_URL || 'https://www.skbbhv.nl').replace(/\/$/, '');
+  const link = `${siteUrl}/c/${encodeURIComponent(record.verifyCode)}?certificaat=1`;
+  const fmt = (d) => { try { return new Date(d + 'T12:00:00Z').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return d; } };
+  const html = `
+    <div style="font-family:Arial,sans-serif;max-width:560px;margin:0 auto;color:#12161B;">
+      <div style="background:#0B2415;padding:22px 28px;border-bottom:6px solid #12A150;">
+        <span style="color:#fff;font-size:22px;font-weight:bold;letter-spacing:1px;">SKB BHV</span>
+        <span style="color:#5BE39A;font-size:12px;letter-spacing:3px;margin-left:10px;text-transform:uppercase;">EHBO</span>
+      </div>
+      <div style="border:1px solid #E1E4E9;border-top:none;padding:28px;">
+        <h2 style="margin-top:0;color:#0B2415;">Gefeliciteerd, ${escapeHtml(record.first)}!</h2>
+        <p>Je bent geslaagd voor je EHBO-opleiding (${escapeHtml(record.kwal)}) en hebt een erkend diploma behaald.</p>
+        <table style="width:100%;margin:20px 0;font-size:14px;border-collapse:collapse;">
+          <tr><td style="padding:8px 0;color:#4B535C;border-bottom:1px solid #eee;">Pasnummer</td><td style="padding:8px 0;text-align:right;font-weight:bold;border-bottom:1px solid #eee;">${escapeHtml(record.ehboNumber)}</td></tr>
+          <tr><td style="padding:8px 0;color:#4B535C;border-bottom:1px solid #eee;">Behaald op</td><td style="padding:8px 0;text-align:right;font-weight:bold;border-bottom:1px solid #eee;">${escapeHtml(fmt(record.passDate))}</td></tr>
+          <tr><td style="padding:8px 0;color:#4B535C;">Geldig tot</td><td style="padding:8px 0;text-align:right;font-weight:bold;color:#0E7A3D;">${escapeHtml(fmt(record.validUntil))}</td></tr>
+        </table>
+        <p>Je fysieke <b>EHBO-pasje</b> ontvang je van ons. Je certificaat kun je hieronder bekijken, printen of opslaan als PDF:</p>
+        <p style="text-align:center;margin:26px 0;">
+          <a href="${link}" style="background:#12A150;color:#fff;text-decoration:none;padding:13px 28px;border-radius:4px;font-weight:bold;display:inline-block;letter-spacing:.5px;">NAAR MIJN EHBO-CERTIFICAAT</a>
+        </p>
+        <hr style="border:none;border-top:1px solid #E1E4E9;margin:24px 0;">
+        <p style="font-size:12px;color:#8b939b;">${COMPANY_FOOTER_HTML}</p>
+      </div>
+    </div>`;
+  await resend.emails.send({
+    from: FROM_EMAIL, to: recipients, bcc: NOTIFY_EMAIL,
+    subject: 'Gefeliciteerd — je bent geslaagd voor je EHBO-opleiding!', html,
+  });
+  return { sent: true };
+}

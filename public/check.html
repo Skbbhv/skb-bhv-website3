@@ -46,6 +46,14 @@ input:focus{outline:none;border-color:#E0101F;box-shadow:0 0 0 3px rgba(224,16,3
 button{margin-top:18px;width:100%;border:none;border-radius:4px;background:linear-gradient(180deg,#FF3B4A,#E0101F);color:#fff;font-family:'Oswald',Arial,sans-serif;font-weight:600;font-size:17px;letter-spacing:.1em;text-transform:uppercase;padding:14px;cursor:pointer;box-shadow:0 10px 30px -8px rgba(255,45,61,.6)}
 button:disabled{opacity:.6}
 .laden{color:#9AA4B1;padding:24px 0}
+@media print{body{background:#fff!important;color:#000}header,footer,.kicker,h1,form,.tip,.result,.nopr{display:none!important}.cert{margin:0!important;box-shadow:none!important}}
+.cert{background:#fff;color:#0B2415;border:10px double #12A150;border-radius:6px;padding:34px 26px;text-align:center;margin:22px 0}
+.cert .ck{font-family:'Oswald',Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase;color:#12A150;font-size:13px}
+.cert h2{font-family:'Archivo Black',Arial,sans-serif;font-weight:400;text-transform:uppercase;font-size:30px;margin:6px 0 18px;color:#0B2415}
+.cert .nm{font-family:'Archivo Black',Arial,sans-serif;font-size:26px;text-transform:uppercase;margin:6px 0;color:#0B2415}
+.cert p{color:#0B2415;margin:6px 0;font-size:15px;line-height:1.5}
+.cert .meta{margin-top:18px;font-size:13px;color:#456}
+.cert .st{display:inline-block;margin-top:14px;padding:5px 14px;border-radius:99px;font-weight:700;font-size:13px}
 footer{text-align:center;color:#6B7480;font-size:12.5px;padding:20px}
 footer a{color:#9AA4B1}
 </style>
@@ -107,6 +115,15 @@ function toonEhbo(r){
    '<div class="row"><span>Pasnummer</span><b>'+esc(r.pasNumber)+'</b></div>'+
    '</div></div><p class="tip">Vergelijk de naam en het geboortejaar met een identiteitsbewijs van de houder.</p>';
   document.getElementById('handmatig').style.display='none';
+  if(new URLSearchParams(location.search).get('certificaat')){
+    u.insertAdjacentHTML('beforeend','<div class="cert"><div class="ck">SKB BHV · Bedrijfshulpverlening</div><h2>Erkend EHBO-diploma</h2>'+
+     '<p>Hierbij verklaart SKB BHV dat</p><div class="nm">'+esc(r.name)+'</div>'+(r.birthYear?'<p>geboren in '+esc(r.birthYear)+'</p>':'')+
+     '<p>met succes de opleiding <b>'+esc(r.kwalificatie)+'</b> heeft afgerond op <b>'+esc(datum(r.passDate))+'</b>.</p>'+
+     '<p>Geldig tot <b>'+esc(datum(r.validUntil))+'</b></p>'+
+     '<div class="st" style="background:'+(r.valid?'#D9F5E5;color:#0E7A3D':'#FFE9C7;color:#9A5200')+'">'+(r.valid?'Geldig':'Verlopen')+'</div>'+
+     '<p class="meta">Pasnummer '+esc(r.pasNumber)+' · Controleer de echtheid via www.skbbhv.nl/c/'+esc(location.pathname.split('/').pop())+'</p></div>'+
+     '<button class="nopr" onclick="window.print()">Printen / opslaan als PDF</button>');
+  }
 }
 function laad(code){
   document.getElementById('uitkomst').innerHTML='<p class="laden">Bezig met controleren…</p>';

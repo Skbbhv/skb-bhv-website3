@@ -3801,6 +3801,8 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
                   </select>
                 </div>
               </div>
+              <div class="field"><label for="ehEmail">E-mailadres (voor het certificaat)</label><input id="ehEmail" type="email" autocomplete="off" placeholder="naam@bedrijf.nl"></div>
+              <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 14px;"><input type="checkbox" id="ehMail" checked style="width:auto;margin:0"> Certificaat direct mailen</label>
               <button class="btn btn-primary btn-block" id="ehBtn" onclick="ehboAanmaken()">EHBO-pas aanmaken →</button>
               <div class="ehbo-msg" id="ehMsg"></div>
             </div>
@@ -6294,7 +6296,7 @@ function beheerRij(p, metCheck){
   const geprint = p.pasPrintedAt ? `<span class="bh-tag ok">Geprint ${beheerEsc(formatDateNL(p.pasPrintedAt))}</span>` : (p.pasNumber ? '<span class="bh-tag todo">Te printen</span>' : '');
   const score = (st==='passed' || st==='failed') && p.pct!=null ? ` ${beheerEsc(p.pct)}%` : '';
   return `<div class="bh-row">${check}<div class="bh-main"><b>${beheerEsc(naam)}</b><span>${meta || '&nbsp;'}</span>${nrs?`<span class="bh-nr">${nrs}</span>`:''}</div>
-    <div class="bh-side"><span class="bh-tag st-${beheerEsc(st)}">${beheerEsc(STATUS_NL[st] || st)}${score}</span>${metCheck?geprint:''}${(!metCheck && st==='passed' && p.token) ? `<span class="bh-acts"><a href="/?p=${encodeURIComponent(p.token)}" target="_blank" rel="noopener">Certificaat</a><button type="button" onclick="beheerMailOpnieuw('${id}', this)">Mail opnieuw</button></span>` : ''}</div></div>`;
+    <div class="bh-side"><span class="bh-tag st-${beheerEsc(st)}">${beheerEsc(STATUS_NL[st] || st)}${score}</span>${metCheck?geprint:''}${(p.token && !(!metCheck && st==='passed')) ? `<span class="bh-acts"><button type="button" onclick="beheerEmailWijzig('${id}')">E-mail wijzigen</button></span>` : ''}${(!metCheck && st==='passed' && p.token) ? `<span class="bh-acts"><a href="/?p=${encodeURIComponent(p.token)}" target="_blank" rel="noopener">Certificaat</a><button type="button" onclick="beheerEmailWijzig('${id}')">E-mail wijzigen</button><button type="button" onclick="beheerMailOpnieuw('${id}', this)">Mail opnieuw</button></span>` : ''}</div></div>`;
 }
 function beheerRenderOverzicht(){
   const L = BEHEER.lijst, d = BEHEER.data || {};
@@ -6440,9 +6442,12 @@ function ehboRenderLijst(){
     const verlopen = p.validUntil && new Date(p.validUntil + 'T23:59:59') < new Date();
     return '<div class="bh-row"><input type="checkbox" class="bh-chk" data-id="' + id + '" ' + (EHBO.gekozen.has(p.id) ? 'checked' : '') + ' onchange="ehboKies(this)">'
       + '<div class="bh-main"><b>' + beheerEsc(((p.first||'') + ' ' + (p.last||'')).trim()) + '</b>'
-      + '<span>' + beheerEsc([p.kwal, 'geldig t/m ' + formatDateNL(p.validUntil), verlopen ? 'VERLOPEN' : ''].filter(Boolean).join(' · ')) + '</span>'
+      + '<span>' + beheerEsc([p.kwal, 'geldig t/m ' + formatDateNL(p.validUntil), verlopen ? 'VERLOPEN' : '', p.email || 'geen e-mail'].filter(Boolean).join(' · ')) + '</span>'
       + '<span class="bh-nr">' + beheerEsc(p.ehboNumber || '') + '</span></div>'
       + '<div class="bh-side"><span class="bh-tag ehbo-groen">EHBO</span>' + geprint
+      + '<span class="bh-acts"><a href="/c/' + encodeURIComponent(p.verifyCode) + '?certificaat=1" target="_blank" rel="noopener">Certificaat</a>'
+      + '<button type="button" onclick="ehboEmail(\'' + id + '\')">E-mail wijzigen</button>'
+      + '<button type="button" ' + (p.email ? '' : 'disabled ') + 'onclick="ehboMailCert(\'' + id + '\', this)">' + (p.certMailAt ? 'Mail opnieuw' : 'Mail certificaat') + '</button></span>'
       + '<button class="ehbo-del" onclick="ehboVerwijder(\'' + id + '\')">Verwijderen</button></div></div>';
   }).join('') : '<p class="bh-leeg">' + (f === 'todo' ? 'Geen EHBO-pasjes meer te printen.' : 'Geen EHBO-pasjes gevonden.') + '</p>';
   ehboUpdateKnop();
@@ -6465,14 +6470,32 @@ async function ehboAanmaken(){
   const btn = document.getElementById('ehBtn'); btn.disabled = true; ehboMsg('Bezig met aanmaken…');
   try{
     const d = await beheerApi('ehboAdd', { first:v('ehFirst'), last:v('ehLast'), birthdate:v('ehBirth'), kwal:v('ehKwal'),
-      jaren:+v('ehJaren'), passDate: v('ehDate') || null });
+      jaren:+v('ehJaren'), passDate: v('ehDate') || null, email:v('ehEmail'), sendMail: document.getElementById('ehMail').checked });
     EHBO.lijst.unshift(d.pas); EHBO.gekozen.add(d.pas.id);
     document.getElementById('ehFilter').value = 'todo';
-    ['ehFirst','ehLast','ehBirth'].forEach(id => { document.getElementById(id).value = ''; });
+    ['ehFirst','ehLast','ehBirth','ehEmail'].forEach(id => { document.getElementById(id).value = ''; });
     ehboVoorbeeld(); ehboRenderLijst();
-    ehboMsg('✓ EHBO-pas aangemaakt voor ' + d.pas.first + ' ' + d.pas.last + ' (' + d.pas.ehboNumber + '). Het staat geselecteerd in de lijst hieronder.');
+    ehboMsg('✓ EHBO-pas aangemaakt voor ' + d.pas.first + ' ' + d.pas.last + ' (' + d.pas.ehboNumber + '). Het staat geselecteerd in de lijst hieronder. ' + (d.mailSent ? 'Certificaat gemaild.' : (d.pas.email ? 'Certificaat niet gemaild: ' + (d.mailReason||'') : 'Geen e-mailadres: certificaat niet gemaild.')));
   }catch(e){ ehboMsg(e.message, true); }
   finally{ btn.disabled = false; }
+}
+async function ehboMailCert(id, el){
+  const p = EHBO.lijst.find(x => x.id === id); if(!p) return;
+  if(!confirm('EHBO-certificaat mailen naar ' + p.email + '?')) return;
+  el.disabled = true;
+  try{ const r = await beheerApi('ehboSendCert', { id }); Object.assign(p, r.pas); ehboRenderLijst();
+    ehboMsg(r.mailSent ? 'Certificaat verstuurd naar ' + p.email + '.' : 'Niet verstuurd: ' + (r.mailReason || ''), !r.mailSent);
+  }catch(e){ ehboMsg(e.message, true); el.disabled = false; }
+}
+async function ehboEmail(id){
+  const p = EHBO.lijst.find(x => x.id === id); if(!p) return;
+  const nieuw = prompt('E-mailadres van ' + p.first + ' ' + p.last + ' (leeg = verwijderen):', p.email || '');
+  if(nieuw === null) return;
+  const mail = nieuw.trim();
+  const opnieuw = !!mail && confirm('E-mailadres opgeslagen worden als ' + mail + '.\n\nCertificaat nu naar dit adres mailen? (OK = ja, Annuleren = alleen opslaan)');
+  try{ const r = await beheerApi('ehboUpdateEmail', { id, email: mail, resend: opnieuw }); Object.assign(p, r.pas); ehboRenderLijst();
+    ehboMsg('E-mailadres opgeslagen.' + (opnieuw ? (r.mailSent ? ' Certificaat verstuurd.' : ' Niet verstuurd: ' + (r.mailReason||'')) : ''), opnieuw && !r.mailSent);
+  }catch(e){ ehboMsg(e.message, true); }
 }
 async function ehboVerwijder(id){
   const p = EHBO.lijst.find(x => x.id === id); if(!p) return;
@@ -6638,6 +6661,19 @@ async function beheerVoegGeslaagdToe(){
     beheerLaad();
   }catch(e){ out.style.color = '#FF6B76'; out.textContent = e.message; }
   finally{ btn.disabled = false; }
+}
+async function beheerEmailWijzig(token){
+  const p = BEHEER.lijst.find(x => x.token === token); if(!p) return;
+  const nieuw = prompt('Nieuw e-mailadres voor ' + (((p.first||'') + ' ' + (p.last||'')).trim() || 'deze deelnemer') + ':', p.buyerEmail || p.orderEmail || '');
+  if(nieuw === null) return;
+  const mail = nieuw.trim();
+  if(!mail) return;
+  const opnieuw = p.status === 'passed' && confirm('Certificaatmail meteen naar ' + mail + ' sturen? (OK = ja, Annuleren = alleen opslaan)');
+  try{ const r = await beheerApi('updateEmail', { token, email: mail, resend: opnieuw });
+    p.buyerEmail = r.email; if(p.email) p.email = r.email;
+    beheerRenderOverzicht(); try{ beheerRenderPasjes(); }catch(e){}
+    beheerToon('E-mailadres opgeslagen.' + (opnieuw ? (r.mailSent ? ' Certificaatmail verstuurd.' : ' Niet verstuurd: ' + (r.mailReason||'')) : ''));
+  }catch(e){ beheerToon(e.message, true); }
 }
 async function beheerMailOpnieuw(token, el){
   if(!confirm('Certificaatmail opnieuw versturen?')) return;
