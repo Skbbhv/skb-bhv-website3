@@ -28,6 +28,9 @@ export default async function handler(req, res) {
 
   try {
     const { pkg, qty, withPasje, onLocation, buyer, locationRequest } = req.body || {};
+    if (buyer && (typeof buyer.email !== 'string' || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(buyer.email.trim()))) {
+      return res.status(400).json({ error: 'Vul een geldig e-mailadres in.' });
+    }
 
     // ---- EHBO-cursus (los EHBO): aparte regels, prijzen excl. btw ----
     if (pkg === 'ehbo') {
@@ -51,7 +54,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ url: sessie.url });
     }
 
-    const packageInfo = PACKAGES[pkg];
+    const packageInfo = Object.prototype.hasOwnProperty.call(PACKAGES, pkg) ? PACKAGES[pkg] : null;
     if (!packageInfo) {
       return res.status(400).json({ error: 'Onbekend pakket.' });
     }

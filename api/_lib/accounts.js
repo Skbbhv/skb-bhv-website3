@@ -31,7 +31,7 @@ export const COMPANY_FOOTER_HTML =
       'SKB BHV — onderdeel van Oibase B.V.<br>Goordelaan 19, 9591 CB Onstwedde · KVK 42117378 · BTW NL869807729B01<br>Vragen? Mail info@skbbhv.nl';
 
 export function normalizeEmail(email) {
-  return String(email || '').trim().toLowerCase();
+  return (typeof email === 'string' ? email : '').trim().toLowerCase();
 }
 
 export function isValidEmail(email) {

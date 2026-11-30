@@ -27,6 +27,9 @@ export default async function handler(req, res) {
       return res.status(200).json({ paid: false });
     }
 
+    // EHBO-bestellingen hebben geen account of examen; hier nooit een account voor aanmaken.
+    if (session.metadata && session.metadata.kind === 'ehbo') return res.status(200).json({ paid: true, kind: 'ehbo' });
+
     let locationRequest = null;
     if (session.metadata.locationRequest) {
       try { locationRequest = JSON.parse(session.metadata.locationRequest); } catch (e) { /* negeren */ }

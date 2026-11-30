@@ -15,7 +15,7 @@ import ar from './talen/ar.js';
 
 // Vertalingen: zelfde volgorde en optie-indexen als QUESTIONS; de antwoordsleutel (c) blijft hier.
 export const TALEN = { en, pl, ro, tr, ar };
-export function geldigeTaal(lang) { return TALEN[lang] ? lang : 'nl'; }
+export function geldigeTaal(lang) { return Object.prototype.hasOwnProperty.call(TALEN, lang) ? lang : 'nl'; }
 function tekstVan(i, lang) {
   const t = TALEN[lang];
   if (!t) return { q: QUESTIONS[i].q, o: QUESTIONS[i].o, cat: QUESTIONS[i].cat };

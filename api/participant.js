@@ -200,13 +200,22 @@ async function start(body, res) {
   if (record.status === 'passed') return res.status(409).json({ error: 'Deze deelnemer is al geslaagd.' });
   if ((record.attempts || 0) >= MAX_POGINGEN) return res.status(409).json({ error: POGINGEN_OP });
 
-  const lang = geldigeTaal(String(body.lang || 'nl'));
-  const { items, questions } = buildExam(lang);
-  const examId = crypto.randomBytes(12).toString('hex');
-  record.exam = { id: examId, items, lang, startedAt: new Date().toISOString() };
-  record.status = 'progress';
-  await saveRecord(record);
-  return res.status(200).json({ examId, questions });
+  // Zelfde slot als bij nakijken/voortgang: voorkomt dat een gelijktijdige start een poging terugdraait.
+  const lockKey = `finishlock:${token}`;
+  if (!(await kv.set(lockKey, 1, { nx: true, ex: 30 }))) return res.status(429).json({ error: 'Een moment geduld en probeer het opnieuw.' });
+  try {
+    const vers = await kv.get(`participant:${token}`);
+    if (!vers || vers.status === 'passed' || (vers.attempts || 0) >= MAX_POGINGEN) return res.status(409).json({ error: (vers && vers.status === 'passed') ? 'Deze deelnemer is al geslaagd.' : POGINGEN_OP });
+    const lang = geldigeTaal(String(body.lang || 'nl'));
+    const { items, questions } = buildExam(lang);
+    const examId = crypto.randomBytes(12).toString('hex');
+    vers.exam = { id: examId, items, lang, startedAt: new Date().toISOString() };
+    vers.status = 'progress';
+    await saveRecord(vers);
+    return res.status(200).json({ examId, questions });
+  } finally {
+    await kv.del(lockKey);
+  }
 }
 
 async function finish(body, res) {
@@ -254,7 +263,10 @@ async function finish(body, res) {
       pasNumber: updated.pasNumber || null,
       verifyCode: updated.verifyCode || null,
       passDate: updated.passDate || null,
-      wrong: result.wrong,
+      // Na een mislukte poging mét herkansing krijgt de deelnemer niet te zien wat het goede antwoord was:
+      // elk examen bevat dezelfde vragen, dus dat zou de antwoordsleutel weggeven. Na slagen of de laatste poging wel.
+      wrong: (!result.passed && updated.attempts < MAX_POGINGEN) ? [] : result.wrong,
+      reviewHidden: !result.passed && updated.attempts < MAX_POGINGEN,
       perCategory: result.perCategory,
       attempts: updated.attempts,
       attemptsLeft: result.passed ? 0 : Math.max(0, MAX_POGINGEN - updated.attempts),
@@ -272,6 +284,11 @@ const UPDATE_WHITELIST = {
 async function update(body, res) {
   const token = cleanText(body.token, 40);
   if (!token) return res.status(400).json({ error: 'Token ontbreekt.' });
+  // Is er net een start/nakijkronde bezig? Dan slaan we deze (onbelangrijke) voortgangsupdate over,
+  // anders kan hij die ronde met een oude kopie van het record overschrijven.
+  const lockKey = `finishlock:${token}`;
+  if (!(await kv.set(lockKey, 1, { nx: true, ex: 30 }))) return res.status(200).json({ ok: true });
+  try {
   const existing = await kv.get(`participant:${token}`);
   if (!existing) return res.status(404).json({ error: 'Deelnemer niet gevonden of link verlopen.' });
   const updated = { ...existing };
@@ -284,6 +301,9 @@ async function update(body, res) {
   updated.lastActiveAt = new Date().toISOString();
   await saveRecord(updated);
   return res.status(200).json({ ok: true });
+  } finally {
+    await kv.del(lockKey);
+  }
 }
 
 export default async function handler(req, res) {

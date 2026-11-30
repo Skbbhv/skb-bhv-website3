@@ -6340,6 +6340,9 @@ async function finishExam(){
     : ' Je hebt nog 1 herkansing.';
 
   buildReviewList(wrongList);
+  const revBtn = document.getElementById('resultReviewBtn');
+  if(revBtn) revBtn.style.display = result.reviewHidden ? 'none' : '';
+  if(result.reviewHidden) document.getElementById('resultDetail').textContent += ' Welke vragen fout waren zie je na je laatste poging, zodat de herkansing eerlijk blijft.';
   document.getElementById('reviewWrap').style.display = 'none';
   document.getElementById('resultReviewBtn').textContent = wrongList.length
     ? `Bekijk foute antwoorden (${wrongList.length})`
