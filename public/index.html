@@ -6342,6 +6342,7 @@ async function finishExam(){
   buildReviewList(wrongList);
   const revBtn = document.getElementById('resultReviewBtn');
   if(revBtn) revBtn.style.display = result.reviewHidden ? 'none' : '';
+  if(result.tijdVerlopen) document.getElementById('resultDetail').textContent += ' De maximale examentijd was verstreken, daarom zijn de antwoorden niet meegeteld.';
   if(result.reviewHidden) document.getElementById('resultDetail').textContent += ' Welke vragen fout waren zie je na je laatste poging, zodat de herkansing eerlijk blijft.';
   document.getElementById('reviewWrap').style.display = 'none';
   document.getElementById('resultReviewBtn').textContent = wrongList.length

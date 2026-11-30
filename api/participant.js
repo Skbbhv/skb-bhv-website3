@@ -47,11 +47,13 @@ function cleanText(value, max = 80) {
 }
 
 // Velden die de client te zien krijgt (nooit de examensleutel).
+const EXAM_MAX_MS = 50 * 60 * 1000; // 5 onderdelen van 8 minuten + 10 minuten marge; daarna telt niets meer mee
 const MAX_POGINGEN = 2; // eerste poging + 1 herkansing
 const POGINGEN_OP = 'Je hebt het examen al 2 keer gemaakt (1 herkansing). Voor een nieuwe poging koop je een nieuw examen op skbbhv.nl.';
 
 function publicRecord(record) {
-  const { exam, ...rest } = record;
+  // Nooit de examensleutel en niet wie het examen heeft besteld (dat gaat de deelnemer niet aan).
+  const { exam, buyerEmail, ...rest } = record;
   return rest;
 }
 
@@ -233,7 +235,10 @@ async function finish(body, res) {
     if (!record.exam || !Array.isArray(record.exam.items) || record.exam.id !== String(body.examId || '')) {
       return res.status(409).json({ error: 'Dit examen is niet (meer) actief. Start het examen opnieuw.' });
     }
-    const answers = Array.isArray(body.answers) ? body.answers.slice(0, record.exam.items.length) : [];
+    const gestart = Date.parse(record.exam.startedAt || '');
+    const teLaat = !Number.isFinite(gestart) || (Date.now() - gestart) > EXAM_MAX_MS;
+    // De tijd per onderdeel bewaakt de browser; de server bewaakt het geheel, zodat niemand via de API urenlang kan opzoeken.
+    const answers = (!teLaat && Array.isArray(body.answers)) ? body.answers.slice(0, record.exam.items.length) : [];
     const result = gradeExam(record.exam.items, answers, record.exam.lang || 'nl');
 
     const updated = { ...record };
@@ -267,6 +272,7 @@ async function finish(body, res) {
       // elk examen bevat dezelfde vragen, dus dat zou de antwoordsleutel weggeven. Na slagen of de laatste poging wel.
       wrong: (!result.passed && updated.attempts < MAX_POGINGEN) ? [] : result.wrong,
       reviewHidden: !result.passed && updated.attempts < MAX_POGINGEN,
+      tijdVerlopen: teLaat,
       perCategory: result.perCategory,
       attempts: updated.attempts,
       attemptsLeft: result.passed ? 0 : Math.max(0, MAX_POGINGEN - updated.attempts),
