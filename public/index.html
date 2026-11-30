@@ -4501,6 +4501,8 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
         <button class="btn btn-outline" onclick="goTo('invoice')"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg> Bekijk factuur</button>
         <button class="btn btn-outline" onclick="emailOrderToSkb()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg> Bestelgegevens mailen naar SKB BHV</button>
         <button class="btn btn-outline" onclick="printAllePassenBadgy()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="8" cy="12" r="2"/><path d="M14 10h4M14 14h3"/></svg>Print alle pasjes (Badgy)</button>
+        <button class="btn btn-outline" onclick="document.getElementById('csvFile').click()">Importeer deelnemers (CSV)</button>
+        <input type="file" id="csvFile" accept=".csv,.txt,text/csv" style="display:none" onchange="csvImport(this)">
         <button class="btn btn-outline" id="clearOrderBtn" onclick="clearProgress()" style="color:var(--red);border-color:#F3C6CA;">Bestelling wissen</button>
       </div>
     </div>
@@ -5821,6 +5823,29 @@ function examTaalToepassen(){
 }
 
 /* ============ ROSTER (deelnemers) ============ */
+function csvImport(inp){
+  const f = inp.files && inp.files[0]; inp.value = '';
+  if(!f) return;
+  const r = new FileReader();
+  r.onload = () => {
+    const regels = String(r.result||'').replace(/^\uFEFF/, '').split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+    const vrij = state.roster.map((p,i) => p.status==='setup' ? i : -1).filter(i => i >= 0);
+    let n = 0;
+    for(const regel of regels){
+      const d = regel.split(/[;,\t]/).map(x => x.trim().replace(/^"|"$/g,''));
+      if(/^voornaam$/i.test(d[0])) continue;
+      const email = d.find(x => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)) || '';
+      const geb = d.find(x => /^\d{4}-\d{2}-\d{2}$/.test(x)) || (()=>{ const m = d.map(x => x.match(/^(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})$/)).find(Boolean); return m ? `${m[3]}-${m[2].padStart(2,'0')}-${m[1].padStart(2,'0')}` : ''; })();
+      if(!d[0] || !d[1] || !vrij.length) continue;
+      const i = vrij.shift();
+      Object.assign(state.roster[i], { first:d[0], last:d[1], birthdate:geb, email });
+      n++;
+    }
+    renderRoster();
+    showToast(n ? n + ' deelnemer' + (n===1?'':'s') + ' ingevuld. Controleer de gegevens en klik per rij op opslaan.' : 'Geen bruikbare regels gevonden. Gebruik: voornaam;achternaam;geboortedatum;e-mail, een deelnemer per regel.');
+  };
+  r.readAsText(f);
+}
 function renderRoster(){
   const ownerToolbar = document.getElementById('rosterOwnerToolbar');
   if(ownerToolbar) ownerToolbar.style.display = state.participantMode ? 'none' : 'flex';
