@@ -267,6 +267,19 @@ async function instellingen(req, body, res) {
   if (body.zet && typeof body.zet === 'object') {
     if ('bhvFit' in body.zet) inst.bhvFit = !!body.zet.bhvFit;
     if ('alarmNaam' in body.zet) inst.alarmNaam = String(body.zet.alarmNaam || '').slice(0, 80);
+    if (Array.isArray(body.zet.locaties)) {
+      inst.locaties = body.zet.locaties.slice(0, 30)
+        .map((l) => ({ naam: String((l && l.naam) || '').trim().slice(0, 60), medewerkers: Math.max(0, Math.min(100000, parseInt(l && l.medewerkers, 10) || 0)) }))
+        .filter((l) => l.naam);
+    }
+    if (body.zet.toewijzing && typeof body.zet.toewijzing === 'object' && !Array.isArray(body.zet.toewijzing)) {
+      const t = {};
+      Object.entries(body.zet.toewijzing).slice(0, 1000).forEach(([k, v]) => {
+        const naam = String(v || '').trim().slice(0, 60);
+        if (naam) t[String(k).slice(0, 120)] = naam;
+      });
+      inst.toewijzing = t;
+    }
     inst.updatedAt = new Date().toISOString();
     await kv.set(key, inst);
   }

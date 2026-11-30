@@ -4456,6 +4456,12 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
         </div>
         <div id="lbLijst" class="tl-lijst"></div>
       </div>
+      <div class="team-locaties" id="teamLocaties" style="margin:14px 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;">
+        <h3 style="font-size:16px;margin:0 0 6px;">Dekking per locatie of ploeg</h3>
+        <p class="tl-uitleg">Voeg je vestigingen of diensten toe, vul het aantal medewerkers in en wijs je BHV'ers toe in de lijst hieronder. Zo zie je per locatie of er genoeg geldige BHV'ers zijn (vuistregel: 1 per 50 medewerkers).</p>
+        <div class="tl-form"><input id="locNaam" maxlength="60" placeholder="Locatie of ploeg, bijv. 'Magazijn' of 'Nachtdienst'"><input id="locMw" type="number" min="0" placeholder="Aantal medewerkers"><button class="btn btn-primary btn-sm" onclick="locatieToevoegen()">Toevoegen</button></div>
+        <div id="locTabel"></div>
+      </div>
       <div class="team-list" id="teamList"></div>
     </div>
     <div class="exam-card" id="rosterView">
@@ -7262,8 +7268,47 @@ function renderTeam(){
     const fs = e.token && teamExtra.scores[e.token];
     const fitTxt = fs ? ` · <span class="team-fitscore ${fs.score===3?'top':''}">BHV-fit ${fs.score}/${fs.van}</span>` : '';
     return `<div class="team-row"><span class="team-dot ${s.k}"></span><div class="team-naam"><b>${escapeHtmlSafe(naam)}</b><span>${escapeHtmlSafe(type)}${e.certNumber ? ' · ' + escapeHtmlSafe(e.certNumber) : ''}${fitTxt}</span></div>
-      <div class="team-st ${s.k}"><b>${escapeHtmlSafe(s.t)}</b><span>${s.d ? 'Geldig tot ' + fmt(s.d) : ''}</span></div></div>`;
+      <div class="team-st ${s.k}"><b>${escapeHtmlSafe(s.t)}</b><span>${s.d ? 'Geldig tot ' + fmt(s.d) : ''}</span>${teamLoc.locaties.length ? `<select onchange="locatieToewijzen(decodeURIComponent('${encodeURIComponent(teamKey(e)).replace(/'/g,'%27')}'), this.value)" aria-label="Locatie"><option value="">— locatie —</option>${teamLoc.locaties.map(l => `<option ${teamLoc.toewijzing[teamKey(e)]===l.naam?'selected':''}>${escapeHtmlSafe(l.naam)}</option>`).join('')}</select>` : ''}</div></div>`;
   }).join('');
+  renderLocaties(st);
+}
+let teamLoc = { locaties:[], toewijzing:{} };
+function teamKey(e){ return e.token || ((e.first||'') + '|' + (e.last||'')); }
+async function locatiesOpslaan(){
+  try{ await accountApi('instellingen', { zet:{ locaties: teamLoc.locaties, toewijzing: teamLoc.toewijzing } }); }
+  catch(e){ showToast(e.message); }
+}
+function locatieToevoegen(){
+  const n = document.getElementById('locNaam').value.trim(), m = parseInt(document.getElementById('locMw').value, 10) || 0;
+  if(!n){ showToast('Vul een naam in.'); return; }
+  if(teamLoc.locaties.some(l => l.naam.toLowerCase() === n.toLowerCase())){ showToast('Deze locatie bestaat al.'); return; }
+  teamLoc.locaties.push({ naam:n, medewerkers:m });
+  document.getElementById('locNaam').value = ''; document.getElementById('locMw').value = '';
+  locatiesOpslaan(); renderTeam();
+}
+function locatieVerwijder(i){
+  const n = teamLoc.locaties[i] && teamLoc.locaties[i].naam; if(!n || !confirm('Locatie "' + n + '" verwijderen?')) return;
+  teamLoc.locaties.splice(i, 1);
+  Object.keys(teamLoc.toewijzing).forEach(k => { if(teamLoc.toewijzing[k] === n) delete teamLoc.toewijzing[k]; });
+  locatiesOpslaan(); renderTeam();
+}
+function locatieMw(i, v){ teamLoc.locaties[i].medewerkers = Math.max(0, parseInt(v, 10) || 0); locatiesOpslaan(); renderTeam(); }
+function locatieToewijzen(k, naam){ if(naam) teamLoc.toewijzing[k] = naam; else delete teamLoc.toewijzing[k]; locatiesOpslaan(); renderTeam(); }
+function renderLocaties(st){
+  const el = document.getElementById('locTabel'); if(!el) return;
+  if(!teamLoc.locaties.length){ el.innerHTML = ''; return; }
+  const rijen = teamLoc.locaties.map((l, i) => {
+    const geldig = st.filter(x => teamLoc.toewijzing[teamKey(x.e)] === l.naam && (x.s.k === 'groen' || x.s.k === 'oranje')).length;
+    const toegew = st.filter(x => teamLoc.toewijzing[teamKey(x.e)] === l.naam).length;
+    const nodig = l.medewerkers > 0 ? Math.max(1, Math.ceil(l.medewerkers / 50)) : 0;
+    const ok = nodig === 0 ? null : geldig >= nodig;
+    const kl = ok === null ? 'grijs' : (ok ? 'groen' : 'rood');
+    const tekst = ok === null ? 'Vul aantal medewerkers in' : (ok ? 'Op orde' : 'Tekort: ' + (nodig - geldig));
+    return `<div class="team-row"><span class="team-dot ${kl}"></span><div class="team-naam"><b>${escapeHtmlSafe(l.naam)}</b><span><input type="number" min="0" value="${l.medewerkers}" onchange="locatieMw(${i}, this.value)" style="width:90px;padding:3px 6px;"> medewerkers · ${toegew} toegewezen · ${geldig} geldig · nodig ${nodig||'—'}</span></div>
+      <div class="team-st ${kl}"><b>${tekst}</b><span><a href="#" onclick="locatieVerwijder(${i});return false;">verwijderen</a></span></div></div>`;
+  }).join('');
+  const zonder = st.filter(x => !teamLoc.toewijzing[teamKey(x.e)]).length;
+  el.innerHTML = rijen + (zonder ? `<p class="tl-uitleg" style="margin-top:8px;">${zonder} BHV'er${zonder===1?' is':'s zijn'} nog niet aan een locatie toegewezen.</p>` : '');
 }
 function escapeHtmlSafe(v){ return String(v==null?'':v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
@@ -7357,6 +7402,7 @@ async function teamExtraLaden(){
   try{
     const [i, f] = await Promise.all([accountApi('instellingen', {}), accountApi('fitscores', {})]);
     teamExtra.fit = !!(i.instellingen && i.instellingen.bhvFit); teamExtra.scores = f.scores || {};
+    teamLoc.locaties = (i.instellingen && i.instellingen.locaties) || []; teamLoc.toewijzing = (i.instellingen && i.instellingen.toewijzing) || {};
     teamExtra.geladen = true;
     const cb = document.getElementById('teamFit'); if(cb) cb.checked = teamExtra.fit;
     renderTeam();
