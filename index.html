@@ -5046,11 +5046,15 @@ function elRender(){
       const sc = EL.opgeslagen.done[m.id];
       return '<button type="button" class="el-mod' + (sc ? ' klaar' : '') + '" onclick="elStartLes(' + i + ')"><span class="el-nr">' + (sc ? '✓' : (i+1)) + '</span><span class="el-mt"><b>' + elEsc(m.titel) + '</b><small>' + m.min + ' min · ' + m.vragen.length + ' oefenvragen' + (sc ? ' · beste score ' + sc.best + '/' + m.vragen.length : '') + '</small></span><span class="el-go">›</span></button>';
     }).join('');
-    const n = EL_EXAM_N, nodig = Math.ceil(n * EL_SLAAG);
-    const pg = EL.opgeslagen.pogingen || 0, behaald = ex && ex.geslaagd;
-    const knop = behaald ? '' : (pg >= 2 ? '<span class="el-geen">Geen herkansing meer. Neem contact met ons op.</span>' : '<button type="button" class="btn btn-primary" onclick="elStartExamen()">' + (pg === 1 ? 'Start herkansing' : 'Start eindtoets') + '</button>');
-    const examenKnop = '<div class="el-exam"><div><b>Eindtoets</b><small>' + n + ' vragen, minimaal ' + nodig + ' goed om te slagen. Je mag de eindtoets 1 keer herhalen' + (behaald ? '' : (pg === 1 ? ' (dit is je herkansing)' : (pg >= 2 ? '' : ' (1 gratis herkansing)'))) + '.</small></div>' + knop + '</div>';
+    const n = EL_EXAM_N, nodig = Math.ceil(n * EL_SLAAG), behaald = ex && ex.geslaagd;
+    const knop = behaald ? '' : '<button type="button" class="btn btn-primary" onclick="elStartExamen()">Start eindtoets</button>';
+    const examenKnop = '<div class="el-exam"><div><b>Eindtoets</b><small>' + n + ' vragen, minimaal ' + nodig + ' goed om te slagen. Je mag de eindtoets 1 keer herhalen.</small></div>' + knop + '</div>';
     el.innerHTML = voortgang + '<div class="el-lijst">' + lijst + '</div>' + examenKnop + (ex && ex.geslaagd ? elDiplomaBlok(ex) : '');
+    if(ex && ex.geslaagd && !ex.verstuurd){ const em = document.getElementById('elMail'); if(em){ em.value = ex.email || ''; em.readOnly = true; } const vn = document.getElementById('elVoor'); if(vn && ex.naam){ const dl = ex.naam.split(' '); vn.value = dl[0]; const ac = document.getElementById('elAchter'); if(ac) ac.value = dl.slice(1).join(' '); } }
+    return;
+  }
+  if(EL.scherm === 'exstart'){
+    el.innerHTML = voortgang + '<div class="panel"><button type="button" class="el-terug" onclick="elNaarOverzicht()">‹ Terug</button><h2 style="font-size:22px;margin:8px 0 10px;">Eindtoets starten</h2><p style="font-size:15px;line-height:1.6;">De eindtoets bestaat uit ' + EL_EXAM_N + ' vragen. Je hebt minimaal ' + Math.ceil(EL_EXAM_N*EL_SLAAG) + ' goede antwoorden nodig. Je mag de eindtoets 1 keer herhalen (maximaal 2 pogingen); een poging telt vanaf het moment dat je start. De vragen staan niet bij de oefenvragen.</p><div class="field-row"><div class="field"><label for="elExNaam">Je naam</label><input id="elExNaam" type="text" autocomplete="name"></div><div class="field"><label for="elExMail">Je e-mailadres</label><input id="elExMail" type="email" autocomplete="email"></div></div><button type="button" class="btn btn-primary btn-block" id="elExBtn" onclick="elExamStart()">Start eindtoets →</button><div id="elExMsg" role="status" style="margin-top:12px;font-size:14.5px;"></div></div>';
     return;
   }
   if(EL.scherm === 'les'){
@@ -5086,7 +5090,7 @@ function elDiplomaBlok(ex){
   const f = (id, l, t, ac) => '<div class="field"><label for="' + id + '">' + l + '</label><input id="' + id + '" type="' + (t||'text') + '" autocomplete="' + (ac||'off') + '"></div>';
   return '<div class="el-diploma el-form">' + kop + '<p>Vul je gegevens in voor je EHBO-pas. Wij sturen de pas naar dit adres.</p>' +
     '<div class="field-row">' + f('elVoor','Voornaam','text','given-name') + f('elAchter','Achternaam','text','family-name') + '</div>' +
-    '<div class="field-row">' + f('elGeb','Geboortedatum','date','bday') + f('elMail','E-mailadres','email','email') + '</div>' +
+    '<div class="field-row">' + f('elGeb','Geboortedatum','date','bday') + f('elMail','E-mailadres (zoals bij de toets)','email','email') + '</div>' +
     '<div class="field-row">' + f('elStraat','Straat en huisnummer','text','street-address') + f('elTel','Telefoon (optioneel)','tel','tel') + '</div>' +
     '<div class="field-row">' + f('elPc','Postcode','text','postal-code') + f('elPlaats','Plaats','text','address-level2') + '</div>' +
     '<button type="button" class="btn btn-primary btn-block" id="elSend" onclick="elVerstuur()">Gegevens versturen</button><div id="elMsg" role="status" style="margin-top:12px;font-size:14.5px;"></div></div>';
@@ -5097,7 +5101,7 @@ async function elVerstuur(){
   if(!v('elVoor') || !v('elAchter') || !v('elGeb') || !v('elMail') || !v('elStraat') || !v('elPc') || !v('elPlaats')){ m.style.color = '#B00A17'; m.textContent = 'Vul alle verplichte velden in.'; return; }
   const b = document.getElementById('elSend'); b.disabled = true; m.style.color = ''; m.textContent = 'Bezig met versturen…';
   try{
-    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: v('elMail'), bron:'ehbo-theorie', antwoorden: ex.antwoorden || [],
+    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: v('elMail'), bron:'ehbo-theorie', token: ex.token || '',
       extra:{ voornaam:v('elVoor'), achternaam:v('elAchter'), geboortedatum:v('elGeb'), straat:v('elStraat'), postcode:v('elPc'), plaats:v('elPlaats'), tel:v('elTel'), score:ex.score, totaal:ex.totaal, behaald:ex.datum.slice(0,10) } }) });
     const d = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(d.error || 'Versturen mislukt.');
@@ -5113,31 +5117,47 @@ function elMaakVraag(v){ // opties door elkaar, juiste index bijhouden
   return { q:v.q, h:elHash(v.q), o:idx.map(i => v.o[i]), a:idx.indexOf(v.a), u:v.u };
 }
 function elStartQuiz(){ EL.vragen = elShuffle(EL_MODULES[EL.mod].vragen).map(elMaakVraag); EL.vraag = 0; EL.antw = []; EL.scherm = 'quiz'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
-function elStartExamen(){
-  const alle = [];
-  EL_MODULES.forEach(m => m.vragen.forEach(v => alle.push(v)));
-  EL.examen = { vragen: elShuffle(alle).slice(0, EL_EXAM_N).map(elMaakVraag) }; EL.vraag = 0; EL.antw = []; EL.scherm = 'examen'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
+function elStartExamen(){ EL.scherm = 'exstart'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
+async function elExamStart(){
+  const naam = document.getElementById('elExNaam').value.trim(), mail = document.getElementById('elExMail').value.trim();
+  const m = document.getElementById('elExMsg'), b = document.getElementById('elExBtn');
+  if(!naam || !mail){ m.style.color = '#B00A17'; m.textContent = 'Vul je naam en e-mailadres in.'; return; }
+  b.disabled = true; m.style.color = ''; m.textContent = 'Vragen ophalen…';
+  try{
+    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ bron:'ehbo-toets-start', email: mail, naam })});
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(d.error || 'Starten mislukt. Probeer het later opnieuw.');
+    EL.examen = { sessie: d.sessie, email: mail, naam, vragen: d.vragen }; EL.vraag = 0; EL.antw = []; EL.scherm = 'examen'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
+  }catch(e){ m.style.color = '#B00A17'; m.textContent = e.message; b.disabled = false; }
+}
+async function elExamAfronden(){
+  const ex = EL.examen, lijst = ex.vragen;
+  document.getElementById('elApp').innerHTML = '<div class="panel el-uitslag"><h2>Bezig met nakijken…</h2></div>';
+  try{
+    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ bron:'ehbo-toets-nakijken', email: ex.email, sessie: ex.sessie, antwoorden: lijst.map((v, i) => [v.id, v.o[EL.antw[i]]]) })});
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(d.error || 'Nakijken mislukt.');
+    if(d.geslaagd){ EL.opgeslagen.exam = { geslaagd:true, score:d.goed, totaal:d.totaal, datum:new Date().toISOString(), verstuurd:false, token:d.token, email:ex.email, naam:ex.naam }; elBewaar(); }
+    EL.uitslag = { ok:d.geslaagd, titel: d.geslaagd ? 'Geslaagd voor de eindtoets!' : 'Net niet gehaald', score:d.goed, totaal:d.totaal,
+      tekst: d.geslaagd ? 'Goed gedaan. Vul hierna je gegevens in voor je EHBO-pas; de praktijk plannen we daarna met je in.' : 'Je had minimaal ' + d.nodig + ' goede antwoorden nodig. Loop de onderdelen nog eens door.' + (d.herkansingOver ? ' Je hebt nog 1 herkansing.' : ' Je hebt geen herkansing meer; neem contact met ons op via info@skbbhv.nl.'),
+      knoppen: d.geslaagd ? '<button class="btn btn-primary" onclick="elNaarOverzicht()">Gegevens voor je EHBO-pas invullen →</button>' : '<button class="btn btn-outline" onclick="elNaarOverzicht()">Naar de onderdelen</button>' + (d.herkansingOver ? '<button class="btn btn-primary" onclick="elStartExamen()">Start herkansing</button>' : '') };
+  }catch(e){
+    EL.uitslag = { ok:false, titel:'Nakijken mislukt', score:0, totaal:lijst.length, tekst:e.message, knoppen:'<button class="btn btn-outline" onclick="elNaarOverzicht()">Naar overzicht</button>' };
+  }
+  EL.scherm = 'uitslag'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
 }
 function elKies(i){ EL.antw[EL.vraag] = i; elRender(); }
 function elVolgende(){
   const lijst = EL.scherm === 'quiz' ? EL.vragen : EL.examen.vragen;
   if(EL.vraag < lijst.length - 1){ EL.vraag++; elRender(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  if(EL.scherm === 'examen'){ elExamAfronden(); return; }
   const goed = lijst.reduce((n, v, i) => n + (EL.antw[i] === v.a ? 1 : 0), 0), tot = lijst.length;
-  if(EL.scherm === 'quiz'){
-    const m = EL_MODULES[EL.mod], prev = EL.opgeslagen.done[m.id];
-    EL.opgeslagen.done[m.id] = { best: Math.max(goed, prev ? prev.best : 0) }; elBewaar();
-    const volgend = EL.mod + 1 < EL_MODULES.length;
-    EL.uitslag = { ok: goed >= Math.ceil(tot*0.75), titel: goed === tot ? 'Alles goed!' : 'Onderdeel afgerond', score: goed, totaal: tot,
-      tekst: goed === tot ? 'Je beheerst dit onderdeel.' : 'Lees de les nog eens door als je wilt. Je kunt de vragen zo vaak herhalen als je wilt.',
-      knoppen: '<button class="btn btn-outline" onclick="elStartLes(' + EL.mod + ')">Les opnieuw lezen</button>' + (volgend ? '<button class="btn btn-primary" onclick="elStartLes(' + (EL.mod+1) + ')">Volgend onderdeel →</button>' : '<button class="btn btn-primary" onclick="elNaarOverzicht()">Naar de eindtoets</button>') };
-  } else {
-    const nodig = Math.ceil(tot * EL_SLAAG), ok = goed >= nodig;
-    EL.opgeslagen.pogingen = (EL.opgeslagen.pogingen || 0) + 1; elBewaar();
-    if(ok){ EL.opgeslagen.exam = { geslaagd:true, score:goed, totaal:tot, datum:new Date().toISOString(), verstuurd: false, antwoorden: lijst.map((v, i) => [v.h, v.o[EL.antw[i]]]) }; elBewaar(); }
-    EL.uitslag = { ok, titel: ok ? 'Geslaagd voor de eindtoets!' : 'Net niet gehaald', score: goed, totaal: tot,
-      tekst: ok ? 'Goed gedaan. Je theorie is klaar. Vul hierna je gegevens in voor je EHBO-pas; de praktijk plannen we daarna met je in.' : 'Je had minimaal ' + nodig + ' goede antwoorden nodig. Loop de onderdelen nog eens door.' + (EL.opgeslagen.pogingen < 2 ? ' Je hebt nog 1 herkansing.' : ' Je hebt geen herkansing meer; neem contact met ons op.'),
-      knoppen: ok ? '<button class="btn btn-primary" onclick="elNaarOverzicht()">Gegevens voor je EHBO-pas invullen →</button>' : '<button class="btn btn-outline" onclick="elNaarOverzicht()">Naar de onderdelen</button>' + (EL.opgeslagen.pogingen < 2 ? '<button class="btn btn-primary" onclick="elStartExamen()">Start herkansing</button>' : '') };
-  }
+  const m = EL_MODULES[EL.mod], prev = EL.opgeslagen.done[m.id];
+  EL.opgeslagen.done[m.id] = { best: Math.max(goed, prev ? prev.best : 0) }; elBewaar();
+  const volgend = EL.mod + 1 < EL_MODULES.length;
+  EL.uitslag = { ok: goed >= Math.ceil(tot*0.75), titel: goed === tot ? 'Alles goed!' : 'Onderdeel afgerond', score: goed, totaal: tot,
+    tekst: goed === tot ? 'Je beheerst dit onderdeel.' : 'Lees de les nog eens door als je wilt. Je kunt de vragen zo vaak herhalen als je wilt.',
+    knoppen: '<button class="btn btn-outline" onclick="elStartLes(' + EL.mod + ')">Les opnieuw lezen</button>' + (volgend ? '<button class="btn btn-primary" onclick="elStartLes(' + (EL.mod+1) + ')">Volgend onderdeel →</button>' : '<button class="btn btn-primary" onclick="elNaarOverzicht()">Naar de eindtoets</button>') };
   EL.scherm = 'uitslag'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
 }
 
