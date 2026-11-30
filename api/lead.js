@@ -4,6 +4,7 @@ import crypto from 'crypto';
 import { kv } from './_lib/kv.js';
 import { isValidEmail, normalizeEmail } from './_lib/accounts.js';
 import { Resend } from 'resend';
+import { beoordeelEhboToets } from './_lib/ehbo-toets.js';
 
 const BRONNEN = ['oefentoets', 'bhv-plan', 'rekentool', 'ehbo-aanvraag', 'ehbo-theorie'];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,11 +28,12 @@ export default async function handler(req, res) {
     }
     if (bron === 'ehbo-theorie') {
       const c = (x, m = 80) => String(x ?? '').trim().slice(0, m);
-      const t = Number(extra.totaal), sc = Number(extra.score);
+      const uitslag = beoordeelEhboToets(body.antwoorden);
       if (!c(extra.voornaam) || !c(extra.achternaam) || !/^\d{4}-\d{2}-\d{2}$/.test(c(extra.geboortedatum, 10)) || !c(extra.straat) || !c(extra.postcode, 10) || !c(extra.plaats)) {
         return res.status(400).json({ error: 'Vul alle verplichte velden in.' });
       }
-      if (!(t >= 50) || !(sc >= Math.ceil(t * 0.8)) || sc > t) return res.status(400).json({ error: 'Eindtoets niet behaald.' });
+      if (!uitslag || !uitslag.geslaagd) return res.status(400).json({ error: 'Eindtoets niet behaald. Doe de eindtoets opnieuw.' });
+      extra.score = uitslag.goed; extra.totaal = uitslag.totaal;
     }
     const at = new Date().toISOString();
     await kv.set(`lead:${at}:${crypto.randomBytes(3).toString('hex')}`, { email, bron, extra, at }, { ex: TTL });

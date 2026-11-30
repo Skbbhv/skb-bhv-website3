@@ -5097,7 +5097,7 @@ async function elVerstuur(){
   if(!v('elVoor') || !v('elAchter') || !v('elGeb') || !v('elMail') || !v('elStraat') || !v('elPc') || !v('elPlaats')){ m.style.color = '#B00A17'; m.textContent = 'Vul alle verplichte velden in.'; return; }
   const b = document.getElementById('elSend'); b.disabled = true; m.style.color = ''; m.textContent = 'Bezig met versturen…';
   try{
-    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: v('elMail'), bron:'ehbo-theorie',
+    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: v('elMail'), bron:'ehbo-theorie', antwoorden: ex.antwoorden || [],
       extra:{ voornaam:v('elVoor'), achternaam:v('elAchter'), geboortedatum:v('elGeb'), straat:v('elStraat'), postcode:v('elPc'), plaats:v('elPlaats'), tel:v('elTel'), score:ex.score, totaal:ex.totaal, behaald:ex.datum.slice(0,10) } }) });
     const d = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(d.error || 'Versturen mislukt.');
@@ -5107,9 +5107,10 @@ async function elVerstuur(){
 function elNaarAanvraag(){ goTo('ehbo'); setTimeout(() => { const a = document.getElementById('ehboAanvraag'); if(a) a.scrollIntoView({behavior:'smooth', block:'start'}); }, 80); }
 function elNaarOverzicht(){ EL.scherm = 'overzicht'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
 function elStartLes(i){ EL.mod = i; EL.scherm = 'les'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
+function elHash(q){ let x = 5381; for(let i=0;i<q.length;i++) x = ((x*33)^q.charCodeAt(i))>>>0; return x.toString(36); }
 function elMaakVraag(v){ // opties door elkaar, juiste index bijhouden
   const idx = elShuffle(v.o.map((_, i) => i));
-  return { q:v.q, o:idx.map(i => v.o[i]), a:idx.indexOf(v.a), u:v.u };
+  return { q:v.q, h:elHash(v.q), o:idx.map(i => v.o[i]), a:idx.indexOf(v.a), u:v.u };
 }
 function elStartQuiz(){ EL.vragen = elShuffle(EL_MODULES[EL.mod].vragen).map(elMaakVraag); EL.vraag = 0; EL.antw = []; EL.scherm = 'quiz'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
 function elStartExamen(){
@@ -5131,7 +5132,7 @@ function elVolgende(){
       knoppen: '<button class="btn btn-outline" onclick="elStartLes(' + EL.mod + ')">Les opnieuw lezen</button>' + (volgend ? '<button class="btn btn-primary" onclick="elStartLes(' + (EL.mod+1) + ')">Volgend onderdeel →</button>' : '<button class="btn btn-primary" onclick="elNaarOverzicht()">Naar de eindtoets</button>') };
   } else {
     const nodig = Math.ceil(tot * EL_SLAAG), ok = goed >= nodig;
-    if(ok){ EL.opgeslagen.exam = { geslaagd:true, score:goed, totaal:tot, datum:new Date().toISOString(), verstuurd: false }; elBewaar(); }
+    if(ok){ EL.opgeslagen.exam = { geslaagd:true, score:goed, totaal:tot, datum:new Date().toISOString(), verstuurd: false, antwoorden: lijst.map((v, i) => [v.h, v.o[EL.antw[i]]]) }; elBewaar(); }
     EL.uitslag = { ok, titel: ok ? 'Geslaagd voor de eindtoets!' : 'Net niet gehaald', score: goed, totaal: tot,
       tekst: ok ? 'Goed gedaan. Je theorie is klaar. Vul hierna je gegevens in voor je EHBO-pas; de praktijk plannen we daarna met je in.' : 'Je had minimaal ' + nodig + ' goede antwoorden nodig. Loop de onderdelen nog eens door en probeer opnieuw; je kunt zo vaak herkansen als je wilt.',
       knoppen: ok ? '<button class="btn btn-primary" onclick="elNaarOverzicht()">Gegevens voor je EHBO-pas invullen →</button>' : '<button class="btn btn-outline" onclick="elNaarOverzicht()">Naar de onderdelen</button><button class="btn btn-primary" onclick="elStartExamen()">Opnieuw proberen</button>' };
