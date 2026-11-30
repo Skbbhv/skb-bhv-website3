@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SKB BHV — Online BHV-cursus &amp; examen</title>
-<meta name="description" content="Behaal je BHV-certificaat online: 75 examenvragen, direct een digitaal certificaat en optioneel een praktijkdag op locatie. Vanaf €79 per persoon (excl. btw).">
+<meta name="description" content="Behaal je BHV-certificaat online: 75 examenvragen, direct een digitaal certificaat en optioneel een praktijkdag op locatie. Vanaf €79 per persoon (excl. btw). Ook EHBO-cursus vanaf €99.">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" href="/favicon-64.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -1471,6 +1471,10 @@ body.stoer .stoer-ticker{margin:10px calc(50% - 50vw - 40px) 30px;}
 .p3 .p3-112 b{font-family:'Archivo Black','Archivo',Arial,sans-serif;font-weight:400;color:#FF4552;margin-left:4px;}
 .p3 .p3-web{font-family:'Oswald','Archivo',Arial,sans-serif;font-weight:600;font-size:16.5px;letter-spacing:1px;color:#fff;}
 
+
+.ehbo-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1000px;margin:26px auto 0;padding:16px 20px;border:1.5px solid #00953C;border-radius:10px;background:rgba(0,149,60,.08);}
+.ehbo-banner div{display:flex;flex-direction:column;gap:2px;}
+.ehbo-banner span{font-size:14px;opacity:.85;}
 /* ===== EHBO-PAS (e3): eigen ontwerp, los van het BHV-pasje ===== */
 .e3{position:relative;width:640px;height:404px;border-radius:18px;overflow:hidden;background:#F3FAF5;color:#0B2415;font-family:'Archivo',Arial,sans-serif;text-align:left;flex:none;box-sizing:border-box;}
 .e3 *{box-sizing:border-box;}
@@ -3016,6 +3020,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
       <button onclick="goTo('home')" data-view="home">Home</button>
       <button onclick="goTo('why')" data-view="why">Waarom BHV</button>
       <button onclick="goTo('pricing')" data-view="pricing">Cursus &amp; prijzen</button>
+      <button onclick="goTo('ehbo')" data-view="ehbo">EHBO</button>
       <button onclick="goTo('faq')" data-view="faq">FAQ</button>
       <button onclick="goTo('about')" data-view="about">Over ons</button>
       <button onclick="goTo('contact')" data-view="contact">Contact</button>
@@ -3961,6 +3966,92 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
   </main>
 </div>
 
+<!-- =================== EHBO =================== -->
+<div class="view" id="view-ehbo">
+  <main>
+    <section style="padding-top:48px;">
+      <div class="section-head">
+        <div class="eyebrow">EHBO</div>
+        <h2>EHBO-cursus, los of samen met BHV</h2>
+        <p>Eerste hulp bij ongevallen leer je in de praktijk. Je krijgt een eigen EHBO-pas van SKB BHV met QR-code, zodat iedereen de echtheid direct kan controleren. Voor één persoon of voor je hele team, ook op jullie eigen locatie.</p>
+      </div>
+      <div class="pricing-wrap" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:820px;margin:0 auto;">
+        <div class="price-card">
+          <h3>EHBO</h3>
+          <p class="sub">Eerste hulp verlenen: van wondzorg tot reanimatie</p>
+          <div class="price-row"><span class="amount">€99</span><span class="period">,- p.p. excl. btw</span></div>
+          <div class="price-note">Eenmalig · incl. EHBO-pas</div>
+          <ul class="price-list">
+            <li>Praktijkgerichte EHBO-training</li>
+            <li>Reanimatie en AED-gebruik</li>
+            <li>Wonden, brandwonden, botbreuken en shock</li>
+            <li>Persoonlijke EHBO-pas met QR-code</li>
+          </ul>
+          <button class="btn btn-outline btn-block" onclick="ehboAanvKies('ehbo')">Vraag EHBO aan</button>
+        </div>
+        <div class="price-card featured">
+          <span class="tag">Voordeligst</span>
+          <h3>BHV + EHBO</h3>
+          <p class="sub">Bedrijfshulpverlener én EHBO'er in één traject</p>
+          <div class="price-row"><span class="amount">€249</span><span class="period">,- p.p. excl. btw</span></div>
+          <div class="price-note">Eenmalig · BHV-pas en EHBO-pas</div>
+          <ul class="price-list">
+            <li>Het volledige BHV-pakket (theorie + praktijk)</li>
+            <li>Plus de EHBO-training en EHBO-pas</li>
+            <li>Digitaal BHV-certificaat en BHV-pasje</li>
+            <li>Ook op jullie locatie mogelijk</li>
+          </ul>
+          <button class="btn btn-primary btn-block" onclick="ehboAanvKies('ehbobhv')">Vraag BHV + EHBO aan</button>
+        </div>
+      </div>
+      <p class="price-source" style="text-align:center;">Alle prijzen zijn per persoon, exclusief 21% btw. Op locatie mogelijk, wij maken een passend voorstel.</p>
+    </section>
+    <section style="padding-bottom:70px;">
+      <div class="checkout-wrap" style="grid-template-columns:1.1fr 0.8fr;">
+        <div class="panel" id="ehboAanvraag">
+          <h2 style="font-size:22px;margin-bottom:6px;">Aanvraag EHBO</h2>
+          <p style="font-size:14px;color:var(--ink-soft);margin:0 0 18px;line-height:1.55;">Vul je gegevens in. Wij nemen binnen één werkdag contact met je op om een datum in te plannen. Betalen doe je pas na afspraak.</p>
+          <div class="field-row">
+            <div class="field"><label for="eaNaam">Naam</label><input id="eaNaam" type="text" autocomplete="name"></div>
+            <div class="field"><label for="eaEmail">E-mailadres</label><input id="eaEmail" type="email" autocomplete="email" placeholder="jij@voorbeeld.nl"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="eaTel">Telefoon</label><input id="eaTel" type="tel" autocomplete="tel"></div>
+            <div class="field"><label for="eaBedrijf">Bedrijf (optioneel)</label><input id="eaBedrijf" type="text" autocomplete="organization"></div>
+          </div>
+          <div class="field-row">
+            <div class="field"><label for="eaPakket">Pakket</label>
+              <select id="eaPakket" onchange="ehboAanvTotaal()">
+                <option value="ehbo">EHBO (€99 p.p. excl. btw)</option>
+                <option value="ehbobhv">BHV + EHBO (€249 p.p. excl. btw)</option>
+              </select>
+            </div>
+            <div class="field"><label for="eaAantal">Aantal deelnemers</label><input id="eaAantal" type="number" min="1" max="200" value="1" oninput="ehboAanvTotaal()"></div>
+          </div>
+          <div class="field"><label for="eaLocatie">Waar?</label>
+            <select id="eaLocatie"><option value="bij ons">Bij SKB BHV</option><option value="op locatie">Op onze eigen locatie</option><option value="weet niet">Nog niet zeker</option></select>
+          </div>
+          <div class="field"><label for="eaOpm">Opmerking (optioneel)</label>
+            <textarea id="eaOpm" rows="3" maxlength="190" style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:8px;font-size:14.5px;font-family:'Inter';background:#fff;"></textarea>
+          </div>
+          <p id="eaTotaal" style="font-size:14.5px;margin:4px 0 16px;color:var(--ink);"></p>
+          <button class="btn btn-primary btn-block" id="eaBtn" onclick="ehboAanvVerstuur()">Aanvraag versturen →</button>
+          <div id="eaMsg" role="status" style="margin-top:14px;font-size:14.5px;line-height:1.55;"></div>
+        </div>
+        <div class="panel">
+          <h2 style="font-size:16px;">Goed om te weten</h2>
+          <ul style="font-size:13.5px;color:var(--ink-soft);line-height:1.8;margin:14px 0 0;padding-left:18px;">
+            <li>Prijzen zijn per persoon, excl. btw.</li>
+            <li>Je ontvangt een persoonlijke EHBO-pas met QR-code.</li>
+            <li>Op locatie mogelijk voor teams.</li>
+            <li>Vragen? <a href="mailto:info@skbbhv.nl">info@skbbhv.nl</a></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
 <!-- =================== PRICING =================== -->
 <div class="view" id="view-pricing">
   <main>
@@ -4047,6 +4138,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
           <button class="btn btn-outline btn-block" onclick="startCheckout('herhaling')">Kies herhalingspakket</button>
         </div>
       </div>
+      <div class="ehbo-banner"><div><b>Ook EHBO nodig?</b><span>EHBO-cursus vanaf €99 p.p. excl. btw, of samen met BHV voor €249.</span></div><button class="btn btn-outline" onclick="goTo('ehbo')">Bekijk EHBO →</button></div>
       <p class="price-source">Prijsindicatie gebaseerd op vergelijking van Nederlandse BHV-aanbieders. Online theorie-examens liggen doorgaans tussen €59–€95, klassikale basistrainingen (theorie + praktijk) tussen €150–€400 met een gemiddelde rond €250 all-in, en incompany-tarieven op locatie beginnen — afhankelijk van groepsgrootte — vanaf circa €79–€180 p.p. Het combipakket van SKB BHV (€179 p.p.) zit daarmee ruim onder het marktgemiddelde voor een volledige theorie- en praktijktraining, met de mogelijkheid om dit op uw eigen locatie te laten verzorgen.</p>
     </section>
   </main>
@@ -4712,6 +4804,7 @@ const PAGE_TITLES = {
   'why-business': 'Waarom BHV voor bedrijven — SKB BHV',
   'why-individuals': 'Waarom BHV voor particulieren — SKB BHV',
   'pricing': 'Cursus & prijzen — SKB BHV',
+  'ehbo': 'EHBO-cursus & prijzen — SKB BHV',
   'checkout': 'Afrekenen — SKB BHV',
   'processing': 'Betaling verwerken — SKB BHV',
   'dashboard': 'Mijn omgeving — SKB BHV',
@@ -5088,6 +5181,43 @@ function emailLocationRequest(){
   window.location.href = mailto;
 }
 
+
+/* ============ EHBO-AANVRAAG (publieke site) ============ */
+const EHBO_AANV = { ehbo:{naam:'EHBO', prijs:99}, ehbobhv:{naam:'BHV + EHBO', prijs:249} };
+function ehboAanvKies(k){
+  const e = document.getElementById('eaPakket'); if(e) e.value = k;
+  ehboAanvTotaal();
+  const f = document.getElementById('ehboAanvraag'); if(f) f.scrollIntoView({behavior:'smooth', block:'start'});
+}
+function ehboAanvTotaal(){
+  const k = EHBO_AANV[document.getElementById('eaPakket').value] || EHBO_AANV.ehbo;
+  const n = Math.max(1, Math.min(200, parseInt(document.getElementById('eaAantal').value, 10) || 1));
+  const excl = k.prijs * n, incl = excl * 1.21;
+  const f = x => x.toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
+  document.getElementById('eaTotaal').innerHTML = k.naam + ' × ' + n + ': <b>€' + f(incl) + '</b> incl. btw (€' + f(excl) + ' excl. btw)';
+}
+async function ehboAanvVerstuur(){
+  const v = id => document.getElementById(id).value.trim();
+  const msg = document.getElementById('eaMsg'), btn = document.getElementById('eaBtn');
+  msg.style.color = '#B3261E';
+  if(!v('eaNaam') || !v('eaEmail') || !v('eaTel')){ msg.textContent = 'Vul je naam, e-mailadres en telefoonnummer in.'; return; }
+  const k = EHBO_AANV[v('eaPakket')] || EHBO_AANV.ehbo;
+  const n = Math.max(1, Math.min(200, parseInt(v('eaAantal'), 10) || 1));
+  btn.disabled = true; msg.style.color = ''; msg.textContent = 'Bezig met versturen…';
+  try{
+    const r = await fetch('/api/lead', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+      email: v('eaEmail'), bron: 'ehbo-aanvraag',
+      extra: { naam:v('eaNaam'), tel:v('eaTel'), bedrijf:v('eaBedrijf'), pakket:k.naam, aantal:n, waar:v('eaLocatie'), opm:v('eaOpm'), excl:k.prijs * n }
+    })});
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(j.error || 'Versturen mislukt. Probeer het later opnieuw of mail naar info@skbbhv.nl.');
+    msg.style.color = '#0A7A3A';
+    msg.textContent = 'Bedankt! We hebben je aanvraag ontvangen en nemen binnen één werkdag contact met je op.';
+    ['eaNaam','eaEmail','eaTel','eaBedrijf','eaOpm'].forEach(id => { document.getElementById(id).value = ''; });
+  }catch(e){ msg.style.color = '#B3261E'; msg.textContent = e.message; }
+  finally{ btn.disabled = false; }
+}
+document.addEventListener('DOMContentLoaded', () => { try{ ehboAanvTotaal(); }catch(e){} });
 function sendContactMessage(){
   const name = document.getElementById('contactName').value.trim();
   const email = document.getElementById('contactEmail').value.trim();

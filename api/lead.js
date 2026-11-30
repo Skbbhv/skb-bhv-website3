@@ -3,8 +3,10 @@
 import crypto from 'crypto';
 import { kv } from './_lib/kv.js';
 import { isValidEmail, normalizeEmail } from './_lib/accounts.js';
+import { Resend } from 'resend';
 
-const BRONNEN = ['oefentoets', 'bhv-plan', 'rekentool'];
+const BRONNEN = ['oefentoets', 'bhv-plan', 'rekentool', 'ehbo-aanvraag'];
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TTL = 60 * 60 * 24 * 365 * 2;
 
 export default async function handler(req, res) {
@@ -25,6 +27,16 @@ export default async function handler(req, res) {
     }
     const at = new Date().toISOString();
     await kv.set(`lead:${at}:${crypto.randomBytes(3).toString('hex')}`, { email, bron, extra, at }, { ex: TTL });
+    if (bron === 'ehbo-aanvraag' && process.env.RESEND_API_KEY) {
+      try {
+        const rij = (k, v) => v ? `<tr><td style="padding:4px 14px 4px 0;color:#666">${k}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>` : '';
+        await new Resend(process.env.RESEND_API_KEY).emails.send({
+          from: process.env.FROM_EMAIL || 'SKB BHV <onboarding@resend.dev>', to: 'info@skbbhv.nl', replyTo: email,
+          subject: `EHBO-aanvraag: ${extra.pakket || 'EHBO'} × ${extra.aantal || 1} (${extra.naam || email})`,
+          html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111"><h2 style="margin:0 0 12px">Nieuwe EHBO-aanvraag</h2><table>${rij('Naam', extra.naam)}${rij('E-mail', email)}${rij('Telefoon', extra.tel)}${rij('Bedrijf', extra.bedrijf)}${rij('Pakket', extra.pakket)}${rij('Aantal', extra.aantal)}${rij('Waar', extra.waar)}${rij('Opmerking', extra.opm)}${rij('Totaal excl. btw', extra.excl ? '€' + extra.excl : '')}</table></div>`,
+        });
+      } catch (e) { console.error('EHBO-aanvraag mail mislukt:', e); }
+    }
     return res.status(200).json({ ok: true });
   } catch (err) {
     console.error('lead error:', err);
