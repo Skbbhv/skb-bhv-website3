@@ -1048,6 +1048,18 @@
   }
 .wa-knop{position:fixed;right:18px;bottom:18px;z-index:900;display:flex;align-items:center;gap:8px;background:#25d366;color:#fff!important;font:700 15px/1 Inter,system-ui,sans-serif;text-decoration:none!important;padding:12px 18px 12px 14px;border-radius:40px;box-shadow:0 10px 30px rgba(0,0,0,.3);transition:transform .2s}.wa-knop:hover{transform:translateY(-3px)}@media(max-width:700px){.wa-knop span{display:none}.wa-knop{padding:13px;right:14px;bottom:14px}}@media print{.wa-knop{display:none}}
 .wa-knop{display:none}body[data-view="home"] .wa-knop,body[data-view="why"] .wa-knop,body[data-view="why-business"] .wa-knop,body[data-view="why-individuals"] .wa-knop,body[data-view="faq"] .wa-knop,body[data-view="about"] .wa-knop,body[data-view="contact"] .wa-knop,body[data-view="pricing"] .wa-knop{display:flex}
+.el-voortgang{margin:0 0 18px}.el-balk{height:10px;border-radius:99px;background:#DCE9E0;overflow:hidden}.el-balk i{display:block;height:100%;background:#12A150;border-radius:99px;transition:width .3s}.el-voortgang span{display:block;margin-top:8px;font-size:13.5px;color:var(--ink-soft)}
+.el-lijst{display:grid;gap:10px}.el-mod{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:10px;padding:14px 16px;cursor:pointer;font-family:inherit}.el-mod:hover{border-color:#12A150}.el-mod.klaar{background:#F1FAF4;border-color:#BFE3CC}
+.el-nr{flex:0 0 36px;height:36px;border-radius:50%;background:#0E7A3D;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}.el-mt{flex:1}.el-mt b{display:block;font-size:16px;color:var(--ink)}.el-mt small{color:var(--ink-soft);font-size:13px}.el-go{font-size:26px;color:#0E7A3D}
+.el-exam{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:18px;padding:18px;border-radius:10px;background:#0B2415;color:#fff}.el-exam b{display:block;font-size:17px}.el-exam small{color:#BFE3CC;font-size:13.5px;display:block;margin-top:4px;max-width:440px}
+.el-les h2{font-size:24px;margin:8px 0 10px}.el-intro{font-size:16px;line-height:1.6;color:var(--ink-soft)}.el-punten{padding-left:20px;line-height:1.7;font-size:15.5px;margin:14px 0}.el-punten li{margin-bottom:10px}.el-tip{background:#F1FAF4;border-left:4px solid #12A150;padding:12px 14px;border-radius:6px;margin:16px 0 20px;font-size:15px}
+.el-terug{background:none;border:none;color:#0E7A3D;font-weight:600;cursor:pointer;padding:0;font-family:inherit}
+.el-qkop{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin-bottom:10px}.el-quiz h3{font-size:20px;line-height:1.35;margin:0 0 16px}.el-opties{display:grid;gap:10px;margin-bottom:16px}
+.el-opt{text-align:left;padding:13px 15px;border:1.5px solid var(--line);border-radius:8px;background:#fff;font-size:15.5px;cursor:pointer;font-family:inherit}.el-opt:hover:not(:disabled){border-color:#12A150}.el-opt.goed{background:#E6F6EC;border-color:#12A150}.el-opt.fout{background:#FDECEE;border-color:#E0101F}.el-opt.gekozen{background:#EEF4F0;border-color:#0E7A3D}
+.el-uitleg{padding:12px 14px;border-radius:8px;margin-bottom:16px;font-size:14.5px;line-height:1.55}.el-uitleg.goed{background:#E6F6EC}.el-uitleg.fout{background:#FDECEE}
+.el-uitslag{text-align:center}.el-uitslag.goed h2{color:#0E7A3D}.el-uitslag.fout h2{color:#B00A17}.el-score{font-size:34px;font-weight:800;margin:6px 0}.el-acties{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.el-diploma{margin-top:18px;border:3px double #12A150;border-radius:10px;padding:20px;text-align:center;background:#fff}.el-dk{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#12A150}.el-diploma b{display:block;font-size:22px;margin:4px 0 8px}.el-diploma p{font-size:14.5px;color:var(--ink-soft);line-height:1.55}
+.el-banner{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;max-width:820px;margin:0 auto 26px;padding:16px 20px;border-radius:10px;background:#0B2415;color:#fff}.el-banner b{font-size:17px}.el-banner span{display:block;font-size:13.5px;color:#BFE3CC;margin-top:2px}
 </style>
 <style id="stoer-thema">
 /* =====================================================================
@@ -3038,6 +3050,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
       <button onclick="goTo('why')" data-view="why">Waarom BHV</button>
       <button onclick="goTo('pricing')" data-view="pricing">Cursus &amp; prijzen</button>
       <button onclick="goTo('ehbo')" data-view="ehbo">EHBO</button>
+      <button onclick="goTo('ehbo-leren')" data-view="ehbo-leren">E-learning</button>
       <button onclick="goTo('faq')" data-view="faq">FAQ</button>
       <button onclick="goTo('about')" data-view="about">Over ons</button>
       <button onclick="goTo('contact')" data-view="contact">Contact</button>
@@ -3997,6 +4010,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
         <h2>EHBO-cursus, los of samen met BHV</h2>
         <p>Eerste hulp bij ongevallen leer je in de praktijk. Je krijgt een eigen EHBO-pas van SKB BHV met QR-code, zodat iedereen de echtheid direct kan controleren. Voor één persoon of voor je hele team, ook op jullie eigen locatie.</p>
       </div>
+      <div class="el-banner"><div><b>EHBO e-learning: theorie online</b><span>9 onderdelen met oefenvragen en een eindtoets, in je eigen tempo.</span></div><button type="button" class="btn btn-primary" onclick="goTo('ehbo-leren')">Start e-learning</button></div>
       <div class="pricing-wrap" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:820px;margin:0 auto;">
         <div class="price-card">
           <h3>EHBO</h3>
@@ -4069,6 +4083,22 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
             <li>Vragen? <a href="mailto:info@skbbhv.nl">info@skbbhv.nl</a></li>
           </ul>
         </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="view" id="view-ehbo-leren">
+  <main>
+    <section style="padding-top:48px;padding-bottom:70px;">
+      <div class="section-head">
+        <div class="eyebrow">EHBO e-learning</div>
+        <h2>EHBO-theorie online</h2>
+        <p>Leer de theorie van eerste hulp in je eigen tempo, op elk apparaat. Negen korte onderdelen met oefenvragen en een eindtoets. Je voortgang wordt op dit apparaat bewaard.</p>
+      </div>
+      <div style="max-width:760px;margin:0 auto;">
+        <div id="elApp"></div>
+        <p style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-top:22px;">Deze e-learning is bedoeld als theorie en oefening. Voor je EHBO-pas van SKB BHV volgt nog de praktijk (reanimatie, AED, verbinden), bij ons of op jullie locatie. <a href="javascript:goTo('ehbo')">Bekijk EHBO-prijzen</a>. In nood bel je altijd 112.</p>
       </div>
     </section>
   </main>
@@ -4820,6 +4850,233 @@ function updateQtyTotal(pkgKey){
   }
 }
 
+/* ============ EHBO E-LEARNING ============ */
+const EL_MODULES = [
+ { id:'basis', titel:'De basis van eerste hulp', min:6,
+   intro:'Eerste hulp volgt altijd dezelfde vaste lijn. Wie die lijn kent, weet in elke situatie wat de volgende stap is.',
+   punten:[
+    '<b>1. Veiligheid.</b> Kijk eerst of de plek veilig is — voor jezelf, voor omstanders en voor het slachtoffer. Word zelf nooit het tweede slachtoffer. Zet gevaar uit of haal het slachtoffer er alleen uit als dat veilig kan.',
+    '<b>2. Beoordelen.</b> Spreek het slachtoffer aan en raak het voorzichtig aan: reageert het? Is er een normale ademhaling? Kijk, luister en voel maximaal 10 seconden.',
+    '<b>3. Alarmeren.</b> Bel bij ernstig letsel, bewusteloosheid of twijfel direct <b>112</b>. Zeg: wie je bent, wat er is gebeurd, waar (adres of plaats) en hoeveel slachtoffers. Blijf aan de lijn en volg de aanwijzingen op.',
+    '<b>4. Hulp verlenen.</b> Begin met wat het ergst is: eerst een ademhalingsstilstand of zware bloeding, daarna de rest. Stel het slachtoffer gerust en houd het warm.',
+    'Gebruik waar mogelijk handschoenen en was daarna je handen. Verplaats iemand met mogelijk nek- of rugletsel niet, tenzij dat door direct gevaar echt moet.'],
+   tip:'Twijfel je? Bel 112. Een onnodig alarm is nooit erg, te laat alarmeren wel.',
+   vragen:[
+    {q:'Wat is de eerste stap bij een ongeval?', o:['Direct het slachtoffer verplaatsen','Zorgen dat de situatie veilig is','Een ambulance laten komen zonder iets te doen','Het slachtoffer iets te drinken geven'], a:1, u:'Eerst veiligheid: zo word je niet zelf een slachtoffer.'},
+    {q:'Welke informatie geef je bij een 112-melding?', o:['Alleen je naam','Alleen wat er is gebeurd','Wie je bent, wat er is gebeurd, waar het is en hoeveel slachtoffers','Alleen het adres'], a:2, u:'Wie, wat, waar en aantal slachtoffers; blijf daarna aan de lijn.'},
+    {q:'Hoe lang kijk je maximaal of iemand normaal ademt?', o:['Maximaal 10 seconden','1 minuut','5 minuten','Zo lang als nodig'], a:0, u:'Maximaal 10 seconden. Twijfel je, behandel het dan als niet-normaal.'},
+    {q:'Je vermoedt een nek- of rugletsel. Wat doe je?', o:['Het slachtoffer meteen rechtop zetten','Het slachtoffer zo min mogelijk bewegen, tenzij direct gevaar dreigt','Het slachtoffer laten lopen','Een kussen onder de nek leggen'], a:1, u:'Beweeg het slachtoffer zo min mogelijk, behalve bij direct gevaar of als reanimatie nodig is.'}]},
+ { id:'reanimatie', titel:'Reanimatie en AED (volwassene)', min:8,
+   intro:'Bij een hartstilstand telt elke minuut. Snel starten met borstcompressies en een AED gebruiken verdubbelt de overlevingskans.',
+   punten:[
+    '<b>Herken het:</b> iemand reageert niet en ademt niet of niet normaal (bijvoorbeeld hijgen of snurken).',
+    '<b>Bel 112</b> of laat iemand bellen en een AED halen. Zet de telefoon op de luidspreker.',
+    '<b>Borstcompressies:</b> handen midden op de borst, armen gestrekt. Duw <b>5 tot 6 cm</b> diep, <b>100 tot 120 keer per minuut</b>, en laat de borst helemaal terugveren.',
+    '<b>Verhouding 30:2:</b> na 30 compressies geef je 2 beademingen (ongeveer 1 seconde per beademing). Kun of wil je niet beademen? Ga dan door met alleen borstcompressies.',
+    '<b>AED:</b> zet aan, plak de elektroden zoals op de plaatjes, en volg de gesproken instructies. Raak het slachtoffer niet aan tijdens de analyse of de schok. Ga daarna direct verder met reanimeren.',
+    'Stop pas als de ambulance het overneemt, het slachtoffer weer normaal ademt of je echt niet meer kunt.'],
+   tip:'Reanimeren doe je hard en snel. Een gebroken rib is vervelend, maar iemand die niet wordt gereanimeerd overlijdt.',
+   vragen:[
+    {q:'Op welke diepte druk je bij een volwassene de borst in?', o:['1 tot 2 cm','3 tot 4 cm','5 tot 6 cm','8 tot 10 cm'], a:2, u:'5 tot 6 cm, en laat de borst helemaal terugveren.'},
+    {q:'Wat is de verhouding borstcompressies en beademingen?', o:['15:2','30:2','5:1','30:5'], a:1, u:'30 compressies, dan 2 beademingen.'},
+    {q:'Wat is het juiste tempo van de borstcompressies?', o:['60 tot 80 per minuut','100 tot 120 per minuut','140 tot 160 per minuut','Zo snel mogelijk'], a:1, u:'100 tot 120 per minuut.'},
+    {q:'De AED analyseert het hartritme. Wat doe je?', o:['Doorgaan met borstcompressies','Het slachtoffer niet aanraken','Het slachtoffer beademen','De elektroden even verplaatsen'], a:1, u:'Tijdens de analyse en de schok raakt niemand het slachtoffer aan.'}]},
+ { id:'verstikking', titel:'Verstikking', min:5,
+   intro:'Een stukje eten of een voorwerp in de luchtweg kan de ademhaling blokkeren. Wat je doet hangt af van hoe ernstig het is.',
+   punten:[
+    '<b>Gedeeltelijke verstikking:</b> het slachtoffer kan nog praten, hoesten of ademen. Moedig het aan om te blijven hoesten. Geef geen klappen op de rug zolang het goed hoest.',
+    '<b>Ernstige verstikking:</b> het slachtoffer kan niet praten, niet hoesten en niet ademen, en grijpt vaak naar de keel. Geef <b>5 rugklappen</b> tussen de schouderbladen, met je hand plat, terwijl het slachtoffer voorover buigt.',
+    'Helpt dat niet? Geef dan <b>5 buikstoten</b> (Heimlich): sta achter het slachtoffer, vuist boven de navel, met de andere hand erover, en trek stevig naar je toe en omhoog. Wissel 5 rugklappen en 5 buikstoten af.',
+    'Wordt het slachtoffer bewusteloos? Bel 112 en begin direct met reanimeren.',
+    '<b>Baby (jonger dan 1 jaar):</b> 5 rugklappen en 5 borststoten, geen buikstoten. Houd het hoofd daarbij lager dan de romp.'],
+   tip:'Een slachtoffer dat nog kan hoesten ademt nog. Laat het hoesten en blijf erbij.',
+   vragen:[
+    {q:'Een volwassene hoest krachtig na het verslikken. Wat doe je?', o:['5 buikstoten geven','Aanmoedigen om te blijven hoesten','Op de rug blijven slaan','Water laten drinken'], a:1, u:'Zolang het slachtoffer effectief hoest, laat je het hoesten.'},
+    {q:'Wat is de eerste stap bij ernstige verstikking bij een volwassene?', o:['5 rugklappen','5 buikstoten','Beademen','Water geven'], a:0, u:'Begin met 5 rugklappen, daarna 5 buikstoten.'},
+    {q:'Wat doe je bij een baby die zich ernstig verslikt?', o:['5 rugklappen en 5 buikstoten','5 rugklappen en 5 borststoten','Alleen op de rug kloppen','Het hoofd naar achteren buigen'], a:1, u:'Bij een baby geef je geen buikstoten, maar borststoten.'},
+    {q:'Het slachtoffer van verstikking wordt bewusteloos. Wat nu?', o:['Verder met buikstoten','Wachten tot de ambulance er is','112 bellen en beginnen met reanimeren','In de stabiele zijligging leggen'], a:2, u:'Bel 112 en start reanimatie.'}]},
+ { id:'bloeding', titel:'Wonden en bloedingen', min:6,
+   intro:'Een zware bloeding kan snel levensbedreigend zijn. Bloed stelpen gaat voor bijna al het andere.',
+   punten:[
+    '<b>Zware bloeding:</b> druk direct stevig op de wond, het liefst met een schone doek of verbandmiddel. Bel 112 bij een ernstige of niet te stelpen bloeding.',
+    'Leg daarna een <b>drukverband</b> aan. Is het verband doorweekt, haal het dan niet weg: leg er extra materiaal bovenop en blijf drukken.',
+    'Houd een gewonde arm of been zo mogelijk <b>hoog</b> en laat het slachtoffer liggen.',
+    '<b>Voorwerp in de wond:</b> haal het er niet uit. Leg verband rondom het voorwerp en zet het vast.',
+    '<b>Kleine wond:</b> spoel met schoon (kraan)water, dep droog en dek af met een pleister of steriel gaas.',
+    '<b>Neusbloeding:</b> laat het slachtoffer voorover leunen en de neusvleugels ongeveer 10 minuten dichtknijpen. Niet achterover leunen.'],
+   tip:'Handschoenen aan, en meteen druk op de wond: dat is bij bloedingen de belangrijkste stap.',
+   vragen:[
+    {q:'Wat is het eerste wat je doet bij een zwaar bloedende wond?', o:['Een pleister plakken','Direct druk uitoefenen op de wond','De wond uitwassen met alcohol','Een zakdoek strak om de wond knopen zonder te drukken'], a:1, u:'Direct stevige druk op de wond om het bloeden te stoppen.'},
+    {q:'Het drukverband wordt doorweekt met bloed. Wat doe je?', o:['Het weghalen en een nieuw verband aanleggen','Extra verband erbovenop leggen en blijven drukken','Het verband losser maken','Stoppen met drukken'], a:1, u:'Laat het eerste verband zitten en leg extra materiaal bovenop.'},
+    {q:'Er zit een groot voorwerp in de wond. Wat doe je?', o:['Het voorwerp meteen verwijderen','Het voorwerp laten zitten en er verband omheen leggen','Het voorwerp wat bewegen','Het slachtoffer laten lopen'], a:1, u:'Een voorwerp verwijderen kan de bloeding juist erger maken.'},
+    {q:'Hoe behandel je een neusbloeding?', o:['Achterover leunen','Voorover leunen en de neus ongeveer 10 minuten dichtknijpen','Liggen met het hoofd naar achteren','Alleen een koude doek in de nek leggen'], a:1, u:'Voorover leunen, zodat bloed niet in de keel loopt, en de neusvleugels dichtknijpen.'}]},
+ { id:'brandwond', titel:'Brandwonden', min:5,
+   intro:'Brandwonden ontstaan door hitte, vuur, stoom, elektriciteit of chemische stoffen. Snel koelen beperkt de schade.',
+   punten:[
+    '<b>Koel direct</b> met lauw stromend water, <b>10 tot 20 minuten</b>. Gebruik geen ijskoud water of ijs.',
+    'Haal kleding en sieraden weg zolang dat gemakkelijk gaat, voordat de wond opzwelt. Kleding die vastzit laat je zitten.',
+    'Prik <b>blaren niet door</b> en gebruik geen zalf, boter of olie.',
+    'Dek de wond na het koelen losjes af met steriel, niet-plakkend verband of schone huishoudfolie.',
+    'Bel 112 of ga snel naar een arts bij grote brandwonden, brandwonden in het gezicht, aan de handen of geslachtsdelen, bij kinderen of als het slachtoffer ook rook heeft ingeademd.',
+    'Let bij grote brandwonden op onderkoeling: koel dan niet te lang en houd het slachtoffer warm.',
+    '<b>Chemisch of elektrisch:</b> bij chemische stoffen lang en overvloedig spoelen. Bij elektriciteit eerst de stroom uitschakelen.'],
+   tip:'Eerst koelen, dan afdekken. Zo beperk je de schade en de pijn.',
+   vragen:[
+    {q:'Hoe lang koel je een brandwond met lauw stromend water?', o:['1 minuut','10 tot 20 minuten','Een uur','Niet koelen'], a:1, u:'10 tot 20 minuten met lauw water.'},
+    {q:'Wat doe je met blaren op een brandwond?', o:['Doorprikken','Er zalf op smeren','Niet doorprikken','Er boter op doen'], a:2, u:'Blaren beschermen de wond en prik je niet door.'},
+    {q:'Welk middel gebruik je om te koelen?', o:['IJs','IJskoud water','Lauw stromend water','Olie'], a:2, u:'Lauw stromend water, nooit ijs.'},
+    {q:'Bij welke brandwond is extra medische hulp nodig?', o:['Een kleine rode plek op de arm','Een brandwond in het gezicht','Een lichte zonverbranding op de rug','Geen van deze'], a:1, u:'Brandwonden in het gezicht, handen of geslachtsdelen, en bij kinderen, laat je altijd beoordelen.'}]},
+ { id:'botten', titel:'Botbreuken, verstuikingen en spierletsel', min:5,
+   intro:'Bij letsel aan botten en gewrichten wil je pijn beperken, schade voorkomen en het lichaamsdeel rustig houden.',
+   punten:[
+    '<b>Vermoeden van een botbreuk:</b> pijn, zwelling, een afwijkende stand of niet kunnen bewegen. Beweeg het lichaamsdeel zo min mogelijk.',
+    '<b>Immobiliseer</b> het gewonde deel in de stand waarin je het aantreft, bijvoorbeeld met een mitella of door het te ondersteunen met kussens of jassen.',
+    'Is het een <b>open breuk</b> (bot door de huid)? Dek de wond losjes af met steriel verband en druk niet op het bot.',
+    'Koel met een koude kompres, niet direct op de huid.',
+    '<b>Verstuiking of spierkneuzing:</b> rust, koelen, comprimeren (drukverband) en het lichaamsdeel hoog leggen.',
+    'Bij een breuk van bovenbeen, bekken, rug of nek, of bij twijfel: bel 112 en verplaats het slachtoffer niet.'],
+   tip:'Zet nooit zelf een gebroken bot recht en probeer het niet terug te duwen.',
+   vragen:[
+    {q:'Je vermoedt een gebroken onderarm. Wat doe je?', o:['De arm recht trekken','De arm ondersteunen en zo min mogelijk laten bewegen','De arm flink masseren','De arm laten bewegen om te testen'], a:1, u:'Immobiliseer en ondersteun, in de stand waarin je de arm aantreft.'},
+    {q:'Wat doe je bij een open botbreuk?', o:['Het bot terugduwen','De wond losjes met steriel verband afdekken','Een strak drukverband op het bot','De wond uitspoelen met alcohol'], a:1, u:'Dek losjes af en druk niet op het uitstekende bot.'},
+    {q:'Welke maatregelen horen bij een verstuikte enkel?', o:['Rust, koelen, comprimeren, hoog leggen','Meteen hardlopen','Warmte en masseren','Alleen afwachten'], a:0, u:'Rust, koelen, comprimeren en hoog leggen.'},
+    {q:'Wanneer verplaats je iemand met een vermoedelijke rug- of nekbreuk?', o:['Altijd direct','Alleen als er direct gevaar is','Nooit, ook niet bij gevaar','Alleen als hij er zelf om vraagt'], a:1, u:'Alleen bij direct gevaar; anders wacht je op de ambulance.'}]},
+ { id:'onwel', titel:'Onwel worden, beroerte en hartinfarct', min:7,
+   intro:'Plotseling onwel worden kan veel oorzaken hebben. Sommige zijn ernstig en vragen om direct handelen.',
+   punten:[
+    '<b>Flauwvallen:</b> leg het slachtoffer neer en houd de benen omhoog. Knelt kleding, maak het los. Komt het niet snel bij, bel dan 112.',
+    '<b>Bewusteloos, maar normaal ademend:</b> leg het slachtoffer in de <b>stabiele zijligging</b> en bel 112. Controleer de ademhaling regelmatig.',
+    '<b>Beroerte</b> herken je met <b>FAST</b>: Face (scheef gezicht), Arm (een arm zakt weg), Speech (spraak is onduidelijk), Time (tijd: bel direct 112).',
+    '<b>Hartinfarct:</b> drukkende pijn op de borst, soms uitstralend naar arm, kaak of rug, met benauwdheid, zweten of misselijkheid. Bel 112 en laat het slachtoffer rustig zitten. Wees voorbereid op reanimatie.',
+    '<b>Epilepsie:</b> houd het slachtoffer niet vast en stop niets in de mond. Ruim gevaarlijke voorwerpen weg en leg iets zachts onder het hoofd. Leg het slachtoffer erna in de stabiele zijligging. Bel 112 bij een eerste aanval of als de aanval langer dan 5 minuten duurt.',
+    '<b>Lage bloedsuiker (suikerziekte):</b> iemand is bleek, zweterig, verward of trillerig. Is het slachtoffer wakker en kan het slikken, geef dan snelle suikers (druivensuiker, suikerhoudende frisdrank).'],
+   tip:'Bij een beroerte telt elke minuut. Herken FAST en bel direct 112.',
+   vragen:[
+    {q:'Waar staat de F in FAST voor?', o:['Fiets','Face (gezicht)','Flauwvallen','Fysiek'], a:1, u:'Face: scheef gezicht. Verder Arm, Speech en Time.'},
+    {q:'Iemand is bewusteloos maar ademt normaal. Wat doe je?', o:['Rechtop zetten','Stabiele zijligging en 112 bellen','Water geven','Alleen bij hem blijven zonder te bellen'], a:1, u:'Stabiele zijligging, 112 bellen en de ademhaling blijven controleren.'},
+    {q:'Wat doe je bij een epileptische aanval?', o:['Het slachtoffer stevig vasthouden','Iets tussen de tanden stoppen','Gevaarlijke voorwerpen wegruimen en niets in de mond stoppen','Water in het gezicht gooien'], a:2, u:'Vasthouden of iets in de mond stoppen is gevaarlijk.'},
+    {q:'Een bleke, zweterige diabeet is verward maar kan nog slikken. Wat geef je?', o:['Niets','Snelle suikers, bijvoorbeeld druivensuiker of frisdrank met suiker','Een glas water','Een sandwich met kaas'], a:1, u:'Snelle suikers verhogen de bloedsuiker snel.'}]},
+ { id:'gif', titel:'Vergiftiging, allergie en oogletsel', min:5,
+   intro:'Een stof die je binnenkrijgt, aanraakt of inademt kan snel schade doen. Ook een allergische reactie kan levensbedreigend zijn.',
+   punten:[
+    '<b>Vergiftiging:</b> probeer vast te stellen wat, hoeveel en wanneer. Bewaar de verpakking. Bel 112 of de huisarts voor advies. Laat het slachtoffer <b>niet braken</b>.',
+    '<b>Chemische stoffen op de huid:</b> verwijder besmette kleding en spoel lang met lauw stromend water.',
+    '<b>Chemische stof in het oog:</b> spoel het oog minimaal 15 minuten met schoon water, van de binnenkant naar de buitenkant van het oog, en zoek medische hulp.',
+    '<b>Ernstige allergische reactie (anafylaxie):</b> benauwdheid, zwelling van gezicht of tong, galbulten, duizeligheid. Bel 112. Heeft het slachtoffer een adrenaline-pen? Help bij gebruik, in de buitenkant van het bovenbeen.',
+    '<b>Insectensteek in de mond of keel:</b> laat het slachtoffer ijsblokjes zuigen en bel 112 bij benauwdheid.',
+    'Bij inademing van rook of gas: breng het slachtoffer naar frisse lucht, zonder jezelf in gevaar te brengen.'],
+   tip:'Bewaar altijd de verpakking of een foto van de stof: de hulpverlener moet weten wat het was.',
+   vragen:[
+    {q:'Je kind heeft een schoonmaakmiddel gedronken. Wat doe je?', o:['Het laten braken','Verpakking pakken en 112 of de huisarts bellen voor advies','Veel melk laten drinken','Afwachten'], a:1, u:'Niet laten braken. Bel voor advies en bewaar de verpakking.'},
+    {q:'Hoe lang spoel je een oog na contact met een chemische stof?', o:['5 seconden','Minimaal 15 minuten','Niet spoelen','Alleen als het pijn doet'], a:1, u:'Minimaal 15 minuten, met schoon water.'},
+    {q:'Welk teken past bij een ernstige allergische reactie?', o:['Gezwollen tong en benauwdheid','Een lichte hoofdpijn','Een lichte rode plek','Slaperigheid'], a:0, u:'Zwelling van tong/gezicht en benauwdheid: direct 112.'},
+    {q:'Waar spuit je een adrenaline-pen in?', o:['In de buitenkant van het bovenbeen','In de buik','In de bil','In de arm onder de oksel'], a:0, u:'In de buitenzijde van het bovenbeen, zo nodig door de kleding heen.'}]},
+ { id:'kind', titel:'Eerste hulp bij kinderen en baby\'s', min:5,
+   intro:'Kinderen zijn geen kleine volwassenen. Een aantal stappen verschilt, vooral bij reanimatie en verstikking.',
+   punten:[
+    '<b>Reanimatie van een kind of baby:</b> begin met <b>5 beademingen</b>, daarna 30 borstcompressies en 2 beademingen.',
+    '<b>Diepte compressies:</b> druk de borstkas ongeveer een derde van de dikte in. Bij een baby gebruik je twee vingers of twee duimen, bij een kind een of twee handen.',
+    '<b>Alleen jij en geen telefoon bij de hand?</b> Reanimeer eerst 1 minuut en haal daarna hulp of bel 112.',
+    '<b>AED bij een kind:</b> gebruik kinderelektroden of een kindermodus als die er is. Is die er niet, dan mag je volwassen elektroden gebruiken.',
+    '<b>Verstikking baby:</b> 5 rugklappen en 5 borststoten. Geef nooit buikstoten aan een baby.',
+    '<b>Koorts en stuipen:</b> koel niet af met koud water. Leg het kind veilig neer en bel de huisarts of 112 bij een eerste stuip, langer dan 5 minuten, of bij twijfel.',
+    '<b>Verbranding of vergiftiging:</b> werk volgens de uitleg uit de eerdere onderdelen, maar bel sneller een arts.'],
+   tip:'Blijf rustig en praat zacht tegen het kind. Een kalme hulpverlener stelt het kind gerust.',
+   vragen:[
+    {q:'Waarmee begin je bij de reanimatie van een kind?', o:['30 borstcompressies','5 beademingen','Alleen de AED','1 beademing'], a:1, u:'Bij kinderen begin je met 5 beademingen, omdat zuurstofgebrek meestal de oorzaak is.'},
+    {q:'Wat gebruik je bij een baby voor borstcompressies?', o:['Je elleboog','Twee vingers of twee duimen','Beide handen','Je knie'], a:1, u:'Bij een baby gebruik je twee vingers of twee duimen.'},
+    {q:'Een baby verslikt zich ernstig. Wat doe je?', o:['5 rugklappen en 5 borststoten','5 buikstoten','Op de rug laten liggen en wachten','Water geven'], a:0, u:'Rugklappen en borststoten, geen buikstoten.'},
+    {q:'Een kind heeft hoge koorts. Wat doe je?', o:['Een koude douche geven','Met koud water afkoelen','Niet afkoelen met koud water en zo nodig de huisarts bellen','Warm aankleden'], a:2, u:'Koud water kan het kind onderkoelen of laten rillen.'}]}
+];
+const EL_KEY = 'skbEhboLeren';
+const EL_SLAAG = 0.8;
+let EL = { scherm:'overzicht', mod:null, vraag:0, antw:[], examen:null, opgeslagen:{done:{}, exam:null} };
+function elLaad(){ try{ const s = JSON.parse(localStorage.getItem(EL_KEY) || 'null'); if(s && s.done) EL.opgeslagen = s; }catch(e){} }
+function elBewaar(){ try{ localStorage.setItem(EL_KEY, JSON.stringify(EL.opgeslagen)); }catch(e){} }
+function elShuffle(a){ a = a.slice(); for(let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]] = [a[j],a[i]]; } return a; }
+function elEsc(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function elInit(){ elLaad(); EL.scherm = 'overzicht'; elRender(); }
+function elAantalKlaar(){ return EL_MODULES.filter(m => EL.opgeslagen.done[m.id]).length; }
+function elRender(){
+  const el = document.getElementById('elApp'); if(!el) return;
+  const klaar = elAantalKlaar(), tot = EL_MODULES.length, pct = Math.round(klaar/tot*100);
+  const ex = EL.opgeslagen.exam;
+  const voortgang = '<div class="el-voortgang"><div class="el-balk"><i style="width:' + pct + '%"></i></div><span>' + klaar + ' van ' + tot + ' onderdelen afgerond' + (ex && ex.geslaagd ? ' · eindtoets behaald' : '') + '</span></div>';
+  if(EL.scherm === 'overzicht'){
+    const lijst = EL_MODULES.map((m, i) => {
+      const sc = EL.opgeslagen.done[m.id];
+      return '<button type="button" class="el-mod' + (sc ? ' klaar' : '') + '" onclick="elStartLes(' + i + ')"><span class="el-nr">' + (sc ? '✓' : (i+1)) + '</span><span class="el-mt"><b>' + elEsc(m.titel) + '</b><small>' + m.min + ' min · ' + m.vragen.length + ' oefenvragen' + (sc ? ' · beste score ' + sc.best + '/' + m.vragen.length : '') + '</small></span><span class="el-go">›</span></button>';
+    }).join('');
+    const n = EL_MODULES.length * 3, nodig = Math.ceil(n * EL_SLAAG);
+    const examenKnop = '<div class="el-exam"><div><b>Eindtoets</b><small>' + n + ' vragen, minimaal ' + nodig + ' goed om te slagen. Bij elke poging krijg je een andere mix van vragen.</small></div><button type="button" class="btn btn-primary" onclick="elStartExamen()">' + (ex && ex.geslaagd ? 'Opnieuw doen' : 'Start eindtoets') + '</button></div>';
+    el.innerHTML = voortgang + '<div class="el-lijst">' + lijst + '</div>' + examenKnop + (ex && ex.geslaagd ? elDiplomaBlok(ex) : '');
+    return;
+  }
+  if(EL.scherm === 'les'){
+    const m = EL_MODULES[EL.mod];
+    el.innerHTML = voortgang + '<div class="panel el-les"><button type="button" class="el-terug" onclick="elNaarOverzicht()">‹ Alle onderdelen</button><h2>' + (EL.mod+1) + '. ' + elEsc(m.titel) + '</h2><p class="el-intro">' + m.intro + '</p><ul class="el-punten">' + m.punten.map(p => '<li>' + p + '</li>').join('') + '</ul><div class="el-tip"><b>Onthoud:</b> ' + m.tip + '</div><button type="button" class="btn btn-primary" onclick="elStartQuiz()">Maak de oefenvragen →</button></div>';
+    return;
+  }
+  if(EL.scherm === 'quiz' || EL.scherm === 'examen'){
+    const lijst = EL.scherm === 'quiz' ? EL.vragen : EL.examen.vragen;
+    const v = lijst[EL.vraag], gekozen = EL.antw[EL.vraag];
+    const beantwoord = gekozen != null;
+    const kop = EL.scherm === 'quiz' ? EL_MODULES[EL.mod].titel : 'Eindtoets';
+    const opties = v.o.map((t, i) => {
+      let cls = 'el-opt';
+      if(beantwoord && EL.scherm === 'quiz'){ if(i === v.a) cls += ' goed'; else if(i === gekozen) cls += ' fout'; }
+      else if(beantwoord && i === gekozen) cls += ' gekozen';
+      return '<button type="button" class="' + cls + '" ' + (beantwoord ? 'disabled' : '') + ' onclick="elKies(' + i + ')">' + elEsc(t) + '</button>';
+    }).join('');
+    const uitleg = (beantwoord && EL.scherm === 'quiz') ? '<div class="el-uitleg ' + (gekozen === v.a ? 'goed' : 'fout') + '"><b>' + (gekozen === v.a ? 'Goed!' : 'Niet helemaal.') + '</b> ' + elEsc(v.u) + '</div>' : '';
+    const laatste = EL.vraag === lijst.length - 1;
+    el.innerHTML = voortgang + '<div class="panel el-quiz"><div class="el-qkop"><span>' + elEsc(kop) + '</span><span>Vraag ' + (EL.vraag+1) + ' van ' + lijst.length + '</span></div><h3>' + elEsc(v.q) + '</h3><div class="el-opties">' + opties + '</div>' + uitleg + (beantwoord ? '<button type="button" class="btn btn-primary" onclick="elVolgende()">' + (laatste ? 'Bekijk uitslag' : 'Volgende vraag →') + '</button>' : '') + '</div>';
+    return;
+  }
+  if(EL.scherm === 'uitslag'){
+    const r = EL.uitslag;
+    el.innerHTML = voortgang + '<div class="panel el-uitslag ' + (r.ok ? 'goed' : 'fout') + '"><h2>' + elEsc(r.titel) + '</h2><p class="el-score">' + r.score + ' van ' + r.totaal + ' goed</p><p>' + r.tekst + '</p><div class="el-acties">' + r.knoppen + '</div></div>';
+  }
+}
+function elDiplomaBlok(ex){
+  const d = new Date(ex.datum).toLocaleDateString('nl-NL', {day:'numeric', month:'long', year:'numeric'});
+  return '<div class="el-diploma"><div class="el-dk">Eindtoets behaald</div><b>Theorie EHBO afgerond</b><p>Score ' + ex.score + ' van ' + ex.totaal + ' op ' + d + '. Voor je EHBO-pas volgt nog de praktijk: reanimeren, AED, verbinden en eerste hulp bij letsel, bij ons of op jullie locatie.</p><button type="button" class="btn btn-primary" onclick="elNaarAanvraag()">Vraag de praktijk aan</button></div>';
+}
+function elNaarAanvraag(){ goTo('ehbo'); setTimeout(() => { const a = document.getElementById('ehboAanvraag'); if(a) a.scrollIntoView({behavior:'smooth', block:'start'}); }, 80); }
+function elNaarOverzicht(){ EL.scherm = 'overzicht'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
+function elStartLes(i){ EL.mod = i; EL.scherm = 'les'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
+function elMaakVraag(v){ // opties door elkaar, juiste index bijhouden
+  const idx = elShuffle(v.o.map((_, i) => i));
+  return { q:v.q, o:idx.map(i => v.o[i]), a:idx.indexOf(v.a), u:v.u };
+}
+function elStartQuiz(){ EL.vragen = elShuffle(EL_MODULES[EL.mod].vragen).map(elMaakVraag); EL.vraag = 0; EL.antw = []; EL.scherm = 'quiz'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
+function elStartExamen(){
+  const vragen = [];
+  EL_MODULES.forEach(m => elShuffle(m.vragen).slice(0, 3).forEach(v => vragen.push(elMaakVraag(v))));
+  EL.examen = { vragen: elShuffle(vragen) }; EL.vraag = 0; EL.antw = []; EL.scherm = 'examen'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
+}
+function elKies(i){ EL.antw[EL.vraag] = i; elRender(); }
+function elVolgende(){
+  const lijst = EL.scherm === 'quiz' ? EL.vragen : EL.examen.vragen;
+  if(EL.vraag < lijst.length - 1){ EL.vraag++; elRender(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  const goed = lijst.reduce((n, v, i) => n + (EL.antw[i] === v.a ? 1 : 0), 0), tot = lijst.length;
+  if(EL.scherm === 'quiz'){
+    const m = EL_MODULES[EL.mod], prev = EL.opgeslagen.done[m.id];
+    EL.opgeslagen.done[m.id] = { best: Math.max(goed, prev ? prev.best : 0) }; elBewaar();
+    const volgend = EL.mod + 1 < EL_MODULES.length;
+    EL.uitslag = { ok: goed >= Math.ceil(tot*0.75), titel: goed === tot ? 'Alles goed!' : 'Onderdeel afgerond', score: goed, totaal: tot,
+      tekst: goed === tot ? 'Je beheerst dit onderdeel.' : 'Lees de les nog eens door als je wilt. Je kunt de vragen zo vaak herhalen als je wilt.',
+      knoppen: '<button class="btn btn-outline" onclick="elStartLes(' + EL.mod + ')">Les opnieuw lezen</button>' + (volgend ? '<button class="btn btn-primary" onclick="elStartLes(' + (EL.mod+1) + ')">Volgend onderdeel →</button>' : '<button class="btn btn-primary" onclick="elNaarOverzicht()">Naar de eindtoets</button>') };
+  } else {
+    const nodig = Math.ceil(tot * EL_SLAAG), ok = goed >= nodig;
+    if(ok){ EL.opgeslagen.exam = { geslaagd:true, score:goed, totaal:tot, datum:new Date().toISOString() }; elBewaar(); }
+    EL.uitslag = { ok, titel: ok ? 'Geslaagd voor de eindtoets!' : 'Net niet gehaald', score: goed, totaal: tot,
+      tekst: ok ? 'Goed gedaan. Je theorie is klaar. Voor je EHBO-pas volgt nog de praktijk bij ons of op jullie locatie.' : 'Je had minimaal ' + nodig + ' goede antwoorden nodig. Loop de onderdelen nog eens door en probeer opnieuw; je kunt zo vaak herkansen als je wilt.',
+      knoppen: ok ? '<button class="btn btn-primary" onclick="elNaarAanvraag()">Vraag de praktijk aan</button><button class="btn btn-outline" onclick="elNaarOverzicht()">Naar overzicht</button>' : '<button class="btn btn-outline" onclick="elNaarOverzicht()">Naar de onderdelen</button><button class="btn btn-primary" onclick="elStartExamen()">Opnieuw proberen</button>' };
+  }
+  EL.scherm = 'uitslag'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
+}
+
 /* ============ NAVIGATION ============ */
 const PAGE_TITLES = {
   'home': 'SKB BHV — Online BHV-cursus & examen',
@@ -4828,6 +5085,7 @@ const PAGE_TITLES = {
   'why-individuals': 'Waarom BHV voor particulieren — SKB BHV',
   'pricing': 'Cursus & prijzen — SKB BHV',
   'ehbo': 'EHBO-cursus & prijzen — SKB BHV',
+  'ehbo-leren': 'EHBO e-learning — SKB BHV',
   'checkout': 'Afrekenen — SKB BHV',
   'processing': 'Betaling verwerken — SKB BHV',
   'dashboard': 'Mijn omgeving — SKB BHV',
@@ -4864,6 +5122,7 @@ function goTo(view){
   if(view==='certificate') fitCertificate();
   if(view==='pas') fitPasCard();
   if(view==='invoice') renderInvoice();
+  if(view==='ehbo-leren') elInit();
 }
 
 function toggleMobileNav(){
