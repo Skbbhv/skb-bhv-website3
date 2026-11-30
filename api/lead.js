@@ -60,7 +60,7 @@ export default async function handler(req, res) {
         await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: process.env.FROM_EMAIL || 'SKB BHV <onboarding@resend.dev>', to: 'info@skbbhv.nl', replyTo: email,
           subject: `EHBO-aanvraag: ${extra.pakket || 'EHBO'} × ${extra.aantal || 1} (${extra.naam || email})`,
-          html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111"><h2 style="margin:0 0 12px">Nieuwe EHBO-aanvraag</h2><table>${rij('Naam', extra.naam)}${rij('E-mail', email)}${rij('Telefoon', extra.tel)}${rij('Bedrijf', extra.bedrijf)}${rij('Pakket', extra.pakket)}${rij('Aantal', extra.aantal)}${rij('Waar', extra.waar)}${rij('Opmerking', extra.opm)}${rij('Totaal excl. btw', extra.excl ? '€' + extra.excl : '')}</table></div>`,
+          html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111"><h2 style="margin:0 0 12px">Nieuwe EHBO-aanvraag</h2><table>${rij('Naam', extra.naam)}${rij('E-mail', email)}${rij('Telefoon', extra.tel)}${rij('Bedrijf', extra.bedrijf)}${rij('Pakket', extra.pakket)}${rij('Aantal', extra.aantal)}${rij('Waar', extra.waar)}${rij('Opmerking', extra.opm)}${rij('Pasjes excl. btw', extra.pas ? '€' + extra.pas : '')}${rij('Op locatie excl. btw', extra.locatie ? '€' + extra.locatie : '')}${rij('Totaal excl. btw', extra.excl ? '€' + extra.excl : '')}</table></div>`,
         });
       } catch (e) { console.error('EHBO-aanvraag mail mislukt:', e); }
     }
