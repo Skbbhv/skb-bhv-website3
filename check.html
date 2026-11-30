@@ -77,6 +77,7 @@ function toon(r){
     u.innerHTML='<div class="result nee"><div class="stat"><div class="ico">'+ICO.nee+'</div><div><b>Niet gevonden</b><small>Dit certificaat staat niet in ons register. Het kan vervalst zijn, of de gegevens zijn verkeerd ingevoerd.</small></div></div></div>';
     return;
   }
+  if(r.ehbo){toonEhbo(r);return;}
   var cls=r.valid?'ok':'verl';
   var titel=r.valid?'Echt &amp; geldig':'Echt, maar verlopen';
   var sub=r.valid?'Dit is een geldig BHV-certificaat van SKB BHV.':'Dit certificaat is door SKB BHV uitgegeven, maar is niet meer geldig. Een herhaling is nodig.';
@@ -89,6 +90,21 @@ function toon(r){
    '<div class="row"><span>Geldig tot</span><b style="color:'+(r.valid?'#3BE38A':'#FFB020')+'">'+esc(datum(r.validUntil))+'</b></div>'+
    '<div class="row"><span>Certificaatnummer</span><b>'+esc(r.certNumber)+'</b></div>'+
    (r.pasNumber?'<div class="row"><span>Pasnummer</span><b>'+esc(r.pasNumber)+'</b></div>':'')+
+   '</div></div><p class="tip">Vergelijk de naam en het geboortejaar met een identiteitsbewijs van de houder.</p>';
+  document.getElementById('handmatig').style.display='none';
+}
+function toonEhbo(r){
+  var u=document.getElementById('uitkomst'),cls=r.valid?'ok':'verl';
+  var titel=r.valid?'Echt &amp; geldig':'Echt, maar verlopen';
+  var sub=r.valid?'Dit is een geldige EHBO-pas van SKB BHV.':'Deze EHBO-pas is door SKB BHV uitgegeven, maar is niet meer geldig. Een herhaling is nodig.';
+  u.innerHTML='<div class="result '+cls+'"><div class="stat"><div class="ico">'+ICO[cls]+'</div><div><b>'+titel+'</b><small>'+sub+'</small></div></div>'+
+   '<div class="rows">'+
+   '<div class="row naam"><span>Naam</span><b>'+esc(r.name)+'</b></div>'+
+   (r.birthYear?'<div class="row"><span>Geboortejaar</span><b>'+esc(r.birthYear)+'</b></div>':'')+
+   '<div class="row"><span>Kwalificatie</span><b>'+esc(r.kwalificatie)+'</b></div>'+
+   '<div class="row"><span>Behaald op</span><b>'+esc(datum(r.passDate))+'</b></div>'+
+   '<div class="row"><span>Geldig tot</span><b style="color:'+(r.valid?'#3BE38A':'#FFB020')+'">'+esc(datum(r.validUntil))+'</b></div>'+
+   '<div class="row"><span>Pasnummer</span><b>'+esc(r.pasNumber)+'</b></div>'+
    '</div></div><p class="tip">Vergelijk de naam en het geboortejaar met een identiteitsbewijs van de houder.</p>';
   document.getElementById('handmatig').style.display='none';
 }

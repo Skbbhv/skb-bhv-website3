@@ -8,12 +8,13 @@ import { Resend } from 'resend';
 import Stripe from 'stripe';
 import { checkAdmin, ADMIN_OWNER_EMAIL } from './_lib/admin.js';
 import { hashPassword, COMPANY_FOOTER_HTML, PACKAGE_NAMES, isValidEmail, normalizeEmail } from './_lib/accounts.js';
-import { issueCertNumber, issuePasNumber, PASSED_TTL_SECONDS, newVerifyCode, ensureVerifyCode } from './_lib/numbers.js';
+import { issueCertNumber, issuePasNumber, PASSED_TTL_SECONDS, newVerifyCode, ensureVerifyCode, issueEhboNumber, newEhboVerifyCode, EHBO_TTL_SECONDS } from './_lib/numbers.js';
 import { sendCertificateMail } from './_lib/certmail.js';
 
 const resend = process.env.RESEND_API_KEY ? new Resend(process.env.RESEND_API_KEY) : null;
 const FROM_EMAIL = process.env.FROM_EMAIL || 'SKB BHV <onboarding@resend.dev>';
 const RESET_TTL = 30 * 60;
+const EHBO_KWALIFICATIES = ['EHBO', 'EHBO + AED', 'Kinder-EHBO', 'EHBO-herhaling'];
 
 const P_FIELDS = ['token', 'first', 'last', 'birthdate', 'pkg', 'status', 'correct', 'total', 'pct', 'certNumber',
   'pasNumber', 'passDate', 'withPasje', 'theorie', 'praktijk', 'verifyCode', 'onLocation', 'buyerEmail', 'orderId', 'createdAt', 'createdBy', 'attempts', 'pasPrintedAt'];
@@ -204,6 +205,64 @@ export default async function handler(req, res) {
       const siteUrl = (process.env.SITE_URL || `https://${req.headers.host}`).replace(/\/$/, '');
       return res.status(200).json({ ok: true, token, certNumber: record.certNumber, pasNumber: record.pasNumber,
         verifyCode: record.verifyCode, link: `${siteUrl}/?p=${token}`, mailSent: !!mail.sent, mailReason: mail.reason || null });
+    }
+
+    // ---------- EHBO-pasjes ----------
+    if (body.action === 'ehboList') {
+      const rows = await kv.scan('ehbo:', 5000);
+      const lijst = rows
+        .filter((r) => r.value && typeof r.value === 'object')
+        .map((r) => r.value)
+        .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+      return res.status(200).json({ ok: true, pasjes: lijst });
+    }
+
+    if (body.action === 'ehboAdd') {
+      const clean = (v, max = 60) => String(v ?? '').trim().slice(0, max);
+      const first = clean(body.first), last = clean(body.last);
+      const birthdate = clean(body.birthdate, 10);
+      const kwal = EHBO_KWALIFICATIES.includes(body.kwal) ? body.kwal : null;
+      const jaren = [1, 2, 3].includes(Number(body.jaren)) ? Number(body.jaren) : 1;
+      if (!first || !last || !/^\d{4}-\d{2}-\d{2}$/.test(birthdate) || !kwal) {
+        return res.status(400).json({ error: 'Vul voornaam, achternaam, geboortedatum en kwalificatie in.' });
+      }
+      const dag = /^\d{4}-\d{2}-\d{2}$/.test(String(body.passDate || '')) ? String(body.passDate) : new Date().toISOString().slice(0, 10);
+      const eind = new Date(dag + 'T12:00:00Z');
+      if (isNaN(eind.getTime())) return res.status(400).json({ error: 'Ongeldige datum.' });
+      eind.setUTCFullYear(eind.getUTCFullYear() + jaren);
+      const id = crypto.randomBytes(9).toString('base64url');
+      const record = {
+        id, first, last, birthdate, kwal, jaren,
+        passDate: dag, validUntil: eind.toISOString().slice(0, 10),
+        ehboNumber: null, verifyCode: null, pasPrintedAt: null,
+        createdAt: new Date().toISOString(), createdBy: 'admin',
+      };
+      record.ehboNumber = await issueEhboNumber(id);
+      record.verifyCode = await newEhboVerifyCode(id);
+      await kv.set(`ehbo:${id}`, record, { ex: EHBO_TTL_SECONDS });
+      return res.status(200).json({ ok: true, pas: record });
+    }
+
+    if (body.action === 'ehboMarkPrinted') {
+      const ids = Array.isArray(body.ids) ? body.ids.slice(0, 500).map((t) => String(t).slice(0, 40)) : [];
+      const now = body.undo ? null : new Date().toISOString();
+      let n = 0;
+      for (const id of ids) {
+        const rec = await kv.get(`ehbo:${id}`);
+        if (!rec) continue;
+        if (await kv.update(`ehbo:${id}`, { ...rec, pasPrintedAt: now })) n++;
+      }
+      return res.status(200).json({ ok: true, updated: n });
+    }
+
+    if (body.action === 'ehboDelete') {
+      const id = String(body.id || '').slice(0, 40);
+      const rec = id ? await kv.get(`ehbo:${id}`) : null;
+      if (!rec) return res.status(404).json({ error: 'EHBO-pas niet gevonden.' });
+      await kv.del(`ehbo:${id}`);
+      if (rec.verifyCode) await kv.del(`ehbover:${rec.verifyCode}`);
+      if (rec.ehboNumber) await kv.del(`ehbonr:${rec.ehboNumber}`);
+      return res.status(200).json({ ok: true });
     }
 
     if (body.action === 'resendCert') {

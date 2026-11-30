@@ -33,6 +33,22 @@ function antwoord(r) {
   };
 }
 
+// EHBO-pasjes (eigen nummerreeks en codes, zie admin-overview.js: ehboAdd)
+function ehboAntwoord(r) {
+  const until = new Date(r.validUntil + 'T23:59:59');
+  return {
+    found: true,
+    ehbo: true,
+    valid: Date.now() <= until.getTime(),
+    name: `${r.first || ''} ${r.last || ''}`.trim(),
+    birthYear: r.birthdate ? String(r.birthdate).slice(0, 4) : null,
+    pasNumber: r.ehboNumber || null,
+    kwalificatie: r.kwal || 'EHBO',
+    passDate: new Date(r.passDate + 'T12:00:00').toISOString(),
+    validUntil: until.toISOString(),
+  };
+}
+
 export default async function handler(req, res) {
   // /api/fit wordt via vercel.json hierheen herschreven (Hobby-limiet: max. 12 functies)
   if (req.query && req.query.fit) return fitHandler(req, res);
@@ -43,6 +59,11 @@ export default async function handler(req, res) {
       const code = String((req.query && req.query.code) || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
       if (!code) return res.status(400).json({ error: 'Code ontbreekt.' });
       token = await kv.get(`verify:${code}`);
+      if (!token) {
+        const ehboId = await kv.get(`ehbover:${code}`);
+        const ehbo = ehboId ? await kv.get(`ehbo:${ehboId}`) : null;
+        if (ehbo) return res.status(200).json(ehboAntwoord(ehbo));
+      }
     } else if (req.method === 'POST') {
       const ip = String(req.headers['x-forwarded-for'] || 'onbekend').split(',')[0].trim();
       const k = `verifyfail:${ip}`;
@@ -51,6 +72,13 @@ export default async function handler(req, res) {
       const nr = String(body.certNumber || '').trim().toUpperCase().replace(/\s+/g, '').slice(0, 30);
       const bd = String(body.birthdate || '').trim().slice(0, 10);
       if (!nr || !/^\d{4}-\d{2}-\d{2}$/.test(bd)) return res.status(400).json({ error: 'Vul certificaatnummer en geboortedatum in.' });
+      if (nr.startsWith('SKB-E-')) {
+        const ehboId = await kv.get(`ehbonr:${nr}`);
+        const ehbo = ehboId ? await kv.get(`ehbo:${ehboId}`) : null;
+        if (ehbo && String(ehbo.birthdate) === bd) return res.status(200).json(ehboAntwoord(ehbo));
+        const n = await kv.incr(k); if (n === 1) await kv.expire(k, 60 * 60);
+        return res.status(200).json({ found: false });
+      }
       const t = await kv.get(`certnr:${nr}`);
       const rec = t ? await kv.get(`participant:${t}`) : null;
       if (!rec || String(rec.birthdate) !== bd) {
