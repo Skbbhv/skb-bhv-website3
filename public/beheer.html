@@ -5543,14 +5543,14 @@ function ehboAanvKies(k){
 function ehboAanvBereken(){
   const pk = document.getElementById('eaPakket').value, k = EHBO_AANV[pk] || EHBO_AANV.ehbo;
   const n = Math.max(1, Math.min(200, parseInt(document.getElementById('eaAantal').value, 10) || 1));
-  const pasPer = pk === 'ehbobhv' ? 2 : 1;
+  const pasPer = 1;
   const pas = document.getElementById('eaPas').checked ? 12.5 * pasPer * n : 0;
   const loc = document.getElementById('eaLocatie').value === 'op locatie' ? 350 : 0;
   return { k, n, pas, loc, excl: k.prijs * n + pas + loc };
 }
 function ehboAanvTotaal(){
   const r = ehboAanvBereken(), f = x => x.toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
-  document.getElementById('eaPasTxt').textContent = document.getElementById('eaPakket').value === 'ehbobhv' ? 'BHV-pas en EHBO-pas erbij (2 × €12,50 per persoon, excl. btw)' : 'EHBO-pas erbij (€12,50 per pasje per persoon, excl. btw)';
+  document.getElementById('eaPasTxt').textContent = 'Pasje erbij (€12,50 per pasje per persoon, excl. btw)';
   const delen = [r.k.naam + ' × ' + r.n + ': €' + f(r.k.prijs * r.n)];
   if(r.pas) delen.push('pasjes: €' + f(r.pas));
   if(r.loc) delen.push('op locatie: €' + f(r.loc));
