@@ -1475,6 +1475,18 @@ body.stoer .stoer-ticker{margin:10px calc(50% - 50vw - 40px) 30px;}
 .ehbo-banner{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1000px;margin:26px auto 0;padding:16px 20px;border:1.5px solid #00953C;border-radius:10px;background:rgba(0,149,60,.08);}
 .ehbo-banner div{display:flex;flex-direction:column;gap:2px;}
 .ehbo-banner span{font-size:14px;opacity:.85;}
+.p3b .p3b-logo{width:150px;height:34px;background:var(--skb-logo) center/contain no-repeat;}
+.p3b .p3b-body{position:relative;padding:18px 26px 0;font-family:'Archivo',Arial,sans-serif;}
+.p3b .p3b-body p{margin:0 0 10px;font-size:16.5px;line-height:1.5;color:#E6EBF1;}
+.p3b .p3b-body p b{color:#FF4552;}
+.p3b .p3b-site{display:inline-block;margin:6px 0 0;padding:8px 18px;background:#fff;color:#0B0D10;border-radius:4px;box-shadow:5px 5px 0 #E0101F;font-family:'Archivo Black','Archivo',Arial,sans-serif;font-size:30px;letter-spacing:.5px;}
+.p3b .p3b-hand{position:absolute;left:26px;right:26px;bottom:66px;border-top:2px solid #D3D9E0;padding-top:4px;font-family:'Oswald','Archivo',Arial,sans-serif;font-size:13px;letter-spacing:1px;text-transform:uppercase;color:#D3D9E0;}
+.p3b .p3-foot{justify-content:space-between;}
+.p3b .p3b-firma{font-family:'Oswald','Archivo',Arial,sans-serif;font-weight:600;font-size:14.5px;letter-spacing:1px;text-transform:uppercase;color:#fff;}
+.e3b .e3-foot{justify-content:space-between;padding:0 26px;}
+.e3b .e3-firma{font-family:'Oswald','Archivo',Arial,sans-serif;font-weight:600;font-size:12px;letter-spacing:.8px;text-transform:uppercase;white-space:nowrap;}
+.e3b .e3-site{font-family:'Archivo Black','Archivo',Arial,sans-serif;font-size:20px;letter-spacing:.3px;white-space:nowrap;}
+.e3b .e3-foot{gap:14px;}
 /* ===== EHBO-PAS (e3): eigen ontwerp, los van het BHV-pasje ===== */
 .e3{position:relative;width:640px;height:404px;border-radius:18px;overflow:hidden;background:#F3FAF5;color:#0B2415;font-family:'Archivo',Arial,sans-serif;text-align:left;flex:none;box-sizing:border-box;}
 .e3 *{box-sizing:border-box;}
@@ -1510,8 +1522,8 @@ body.stoer .stoer-ticker{margin:10px calc(50% - 50vw - 40px) 30px;}
 .e3b .e3-head{height:70px;}
 .e3b .e3-head .e3-title b{font-size:25px;}
 .e3b .e3-kruis{width:48px;height:48px;top:11px;}
-.e3b .e3-tekst{padding:18px 26px 0;font-size:16.5px;line-height:1.5;color:#0B2415;}
-.e3b .e3-tekst p{margin:0 0 11px;color:#0B2415;font-size:16.5px;line-height:1.5;}
+.e3b .e3-tekst{padding:14px 26px 0;font-size:16.5px;line-height:1.5;color:#0B2415;}
+.e3b .e3-tekst p{margin:0 0 8px;color:#0B2415;font-size:15.5px;line-height:1.45;}
 .e3b .e3-tekst b{color:#007A33;}
 .e3b .e3-nood{display:inline-flex;align-items:center;gap:12px;background:#fff;border:3px solid #D4101F;border-radius:8px;padding:6px 16px;font-family:'Oswald','Archivo',Arial,sans-serif;font-weight:600;font-size:20px;letter-spacing:1.5px;color:#0B2415;}
 .e3b .e3-nood b{font-family:'Archivo Black','Archivo',Arial,sans-serif;font-weight:400;font-size:34px;color:#D4101F;line-height:1;}
@@ -3745,7 +3757,10 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
             </div>
             <div class="beheer-pas-actions">
               <label class="beheer-check"><input type="checkbox" id="beheerPasAll" onchange="beheerSelectAll(this.checked)"> Alles selecteren</label>
-              <button class="btn btn-primary" id="beheerPrintBtn" onclick="beheerPrintSelectie()" disabled>Print selectie op Badgy</button>
+              <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <select id="beheerPasZijde" style="background:#0E1115;color:#fff;border:1px solid #242A33;border-radius:4px;padding:10px 12px;font-size:14.5px;"><option value="voor">Voorkant</option><option value="achter">Achterkant (website)</option></select>
+                <button class="btn btn-primary" id="beheerPrintBtn" onclick="beheerPrintSelectie()" disabled>Print selectie op Badgy</button>
+              </span>
             </div>
             <div id="beheerPasConfirm" class="beheer-confirm" style="display:none;">
               <span id="beheerPasConfirmTxt">Zijn alle pasjes goed geprint?</span>
@@ -4611,6 +4626,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
       <div style="margin-top:26px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
         <button class="btn btn-primary" onclick="downloadPas(event)">Download pasje (PNG)</button>
         <button class="btn btn-primary" onclick="printPasBadgy()">Print op pasjesprinter (Badgy)</button>
+        <button class="btn btn-outline" onclick="printPasBadgy('achter')">Print achterkant (Badgy)</button>
         <button class="btn btn-outline" onclick="downloadPasBadgeStudio(event)">Download voor Badge Studio</button>
         <button class="btn btn-outline" onclick="openDigitalePas()">📱 Digitale pas op telefoon</button>
         <button class="btn btn-outline" onclick="goTo('dashboard')">Terug naar dashboard</button>
@@ -6121,16 +6137,29 @@ function vulPasKaart(card, p){
   return card;
 }
 
-function printPassen(lijst){
+function bhvPasAchterHtml(){
+  return '<div class="pas-card p3 p3b"><div class="p3-glow"></div>'
+    + '<div class="p3-top"><div class="p3-logo"><div class="p3b-logo" role="img" aria-label="SKB BHV logo"></div></div><div class="p3-title"><b>BHV-pas</b><span>Bedrijfshulpverlener</span></div></div>'
+    + '<div class="p3-stripe"></div>'
+    + '<div class="p3b-body"><p>De houder van deze pas is opgeleid tot <b>bedrijfshulpverlener</b> (BHV\'er) en kan eerste hulp verlenen, brand bestrijden en ontruimen.</p>'
+    + '<p>Controleer de echtheid met de QR-code op de voorkant of via <b>www.skbbhv.nl/echtheid</b>.</p>'
+    + '<div class="p3b-site">www.skbbhv.nl</div></div>'
+    + '<div class="p3b-hand">Handtekening houder</div>'
+    + '<div class="p3-foot"><div class="p3b-firma">Oibase B.V. · KvK 42117378</div><div class="p3-112">IN NOOD <b>112</b></div></div></div>';
+}
+
+function printPassen(lijst, zijde){
   const sjabloon = document.getElementById('pasCardSheet');
   if(!sjabloon || !lijst.length){ alert('Er zijn nog geen pasjes om te printen. Een pasje komt beschikbaar zodra een deelnemer geslaagd is en een pasnummer heeft.'); return; }
   const w = window.open('', '_blank');
   if(!w){ alert('Je browser blokkeert het printvenster. Sta pop-ups toe voor skbbhv.nl en probeer het opnieuw.'); return; }
   const stijlen = Array.from(document.querySelectorAll('style')).map(st => st.outerHTML).join('\n');
-  const kaarten = lijst.map(p => '<div class="badgy-kaart">' + vulPasKaart(sjabloon.cloneNode(true), p).outerHTML + '</div>').join('');
+  const achter = zijde === 'achter';
+  const kaarten = lijst.map(p => '<div class="badgy-kaart">' + (achter ? bhvPasAchterHtml() : vulPasKaart(sjabloon.cloneNode(true), p).outerHTML) + '</div>').join('');
   w.document.open();
   w.document.write(`<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>SKB BHV pasjes – Badgy</title>${stijlen}
 <style>
+  :root{--skb-logo:url("${SKB_LOGO_URI}");}
   @page{size:85.6mm 54mm;margin:0;}
   html,body{margin:0 !important;padding:0 !important;background:#fff !important;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
   .badgy-kaart{width:85.6mm;height:54mm;overflow:hidden;position:relative;break-after:page;page-break-after:always;}
@@ -6145,7 +6174,7 @@ function printPassen(lijst){
   }
   @media print{.badgy-info{display:none !important;}}
 </style></head><body>
-<div class="badgy-info"><b>${lijst.length} pasje${lijst.length===1?'':'s'} klaar voor de Badgy.</b><br>
+<div class="badgy-info"><b>${lijst.length} pasje${lijst.length===1?'':'s'} (${achter?'achterkant':'voorkant'}) klaar voor de Badgy.</b><br>
 Kies in het printvenster: printer <b>Evolis Badgy</b> · formaat <b>CR80 / 85,6 × 54 mm</b> · marges <b>Geen</b> · schaal <b>100%</b> · <b>Achtergrondafbeeldingen aan</b>.</div>
 ${kaarten}</body></html>`);
   w.document.close();
@@ -6153,9 +6182,9 @@ ${kaarten}</body></html>`);
   try{ (w.document.fonts && w.document.fonts.ready) ? w.document.fonts.ready.then(start) : w.addEventListener('load', start); }catch(e){ start(); }
 }
 
-function printPasBadgy(){
+function printPasBadgy(zijde){
   const p = state.roster[state.activeIndex];
-  if(p) printPassen([p]);
+  if(p) printPassen([p], zijde);
 }
 
 function printAllePassenBadgy(){
@@ -6302,7 +6331,9 @@ function beheerUpdateKnop(){
 function beheerPrintSelectie(){
   const L = BEHEER.lijst.filter(p => p.token && BEHEER.gekozen.has(p.token));
   if(!L.length) return;
-  printPassen(L);
+  const zijde = document.getElementById('beheerPasZijde').value;
+  printPassen(L, zijde);
+  if(zijde !== 'voor') return;
   BEHEER.laatstGeprint = L.map(p => p.token);
   document.getElementById('beheerPasConfirmTxt').textContent = `${L.length} pasje${L.length===1?'':'s'} naar de printer gestuurd. Zijn ze goed geprint?`;
   document.getElementById('beheerPasConfirm').style.display = '';
@@ -6339,10 +6370,10 @@ function ehboKaartHtml(p, zijde){
   if(zijde === 'achter'){
     return '<div class="e3 e3b">' + kopje
       + '<div class="e3-tekst"><p>De houder van deze pas heeft de <b>EHBO-opleiding</b> van SKB BHV met goed gevolg afgerond en is bevoegd eerste hulp te verlenen.</p>'
-      + '<p>Geldig tot en met <b>' + beheerEsc(p.validUntil ? formatDateNL(p.validUntil) : '—') + '</b>. Controleer de echtheid met de QR-code op de voorkant of via skbbhv.nl.</p>'
+      + '<p>Geldig tot en met <b>' + beheerEsc(p.validUntil ? formatDateNL(p.validUntil) : '—') + '</b>. Controleer de echtheid met de QR-code op de voorkant of via www.skbbhv.nl/echtheid.</p>'
       + '<div class="e3-nood">Alarmnummer <b>112</b></div></div>'
       + '<div class="e3-hand">Handtekening houder</div>'
-      + '<div class="e3-foot">SKB BHV · onderdeel van Oibase B.V. · KvK 42117378</div></div>';
+      + '<div class="e3-foot"><span class="e3-firma">Oibase B.V. · KvK 42117378</span><span class="e3-site">www.skbbhv.nl</span></div></div>';
   }
   const wrap = '<div class="e3-qrwrap"><div class="e3-qr">'
     + (qr ? '<img src="' + qr + '" alt="QR-code echtheidscheck">' : '<div class="e3-qrleeg"></div>')
