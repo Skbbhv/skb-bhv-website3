@@ -265,6 +265,22 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    if (body.action === 'ehboAanvraagList') {
+      const rows = await kv.scan('ehboaanvraag:', 2000);
+      const lijst = rows.filter((r) => r.value && typeof r.value === 'object').map((r) => r.value)
+        .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+      return res.status(200).json({ ok: true, lijst });
+    }
+    if (body.action === 'ehboAanvraagUpdate') {
+      const id = String(body.id || '').slice(0, 40);
+      const rec = id ? await kv.get(`ehboaanvraag:${id}`) : null;
+      if (!rec) return res.status(404).json({ error: 'Aanvraag niet gevonden.' });
+      if (body.verwijder) { await kv.del(`ehboaanvraag:${id}`); return res.status(200).json({ ok: true, verwijderd: true }); }
+      rec.afgehandeld = !!body.afgehandeld;
+      await kv.update(`ehboaanvraag:${id}`, rec);
+      return res.status(200).json({ ok: true, aanvraag: rec });
+    }
+
     if (body.action === 'ehboSendCert' || body.action === 'ehboUpdateEmail') {
       const id = String(body.id || '').slice(0, 40);
       const rec = id ? await kv.get(`ehbo:${id}`) : null;

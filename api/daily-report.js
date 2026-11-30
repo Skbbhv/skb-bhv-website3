@@ -69,6 +69,33 @@ async function stuurHerinneringen(rows, now, siteUrl) {
   return n;
 }
 
+// EHBO-pas: herinnering 60 en 14 dagen voor het verlopen (alleen als er een e-mailadres bekend is).
+async function stuurEhboHerinneringen(now, siteUrl) {
+  let n = 0;
+  const rows = await kv.scan('ehbo:', 5000);
+  for (const r of rows) {
+    const p = r.value;
+    if (!p || typeof p !== 'object' || !p.validUntil || !isValidEmail(normalizeEmail(p.email))) continue;
+    const left = dagenTot(new Date(p.validUntil + 'T12:00:00Z'), now);
+    let veld = null;
+    if (left <= 14 && left >= 0 && !p.remind14At) veld = 'remind14At';
+    else if (left <= 60 && left > 14 && !p.remind60At) veld = 'remind60At';
+    if (!veld) continue;
+    const datum = escapeHtml(new Date(p.validUntil + 'T12:00:00Z').toLocaleDateString('nl-NL', { timeZone: 'Europe/Amsterdam', day: 'numeric', month: 'long', year: 'numeric' }));
+    const html = mailKader(`${p.first ? 'Hoi ' + escapeHtml(p.first) + ', je' : 'Je'} EHBO-pas verloopt ${left <= 14 ? 'bijna' : 'binnenkort'}`,
+      `<p>Je EHBO-pas (${escapeHtml(p.ehboNumber || '')}) is geldig tot <b>${datum}</b>${left <= 14 ? ` — nog <b>${left} dag${left === 1 ? '' : 'en'}</b>` : ''}.</p>
+       <p>Met een EHBO-herhaling blijf je op peil en ontvang je een nieuwe pas. Vraag het eenvoudig aan via onze website.</p>
+       ${knop(`${siteUrl}/?go=ehbo&utm_source=herinnering`, 'EHBO-HERHALING REGELEN')}
+       <p style="font-size:13px;color:#666;">Regelt je werkgever dit voor je? Stuur deze mail dan even door.</p>`);
+    try {
+      await resend.emails.send({ from: FROM_EMAIL, to: normalizeEmail(p.email), subject: left <= 14 ? `Nog ${left} dagen: je EHBO-pas verloopt` : 'Je EHBO-pas verloopt binnenkort', html });
+      await kv.update(r.key, { ...p, [veld]: new Date().toISOString() });
+      n++;
+    } catch (e) { console.error('EHBO-herinnering mislukt', r.key, e); }
+  }
+  return n;
+}
+
 // Een dag na het slagen: vraag om een Google-review (alleen als GOOGLE_REVIEW_URL is ingesteld).
 async function stuurReviewVerzoeken(rows, now) {
   const url = process.env.GOOGLE_REVIEW_URL;
@@ -138,7 +165,7 @@ export default async function handler(req, res) {
     const since = now - 24 * 60 * 60 * 1000;
     const siteUrl0 = (process.env.SITE_URL || `https://${req.headers.host}`).replace(/\/$/, '');
     let rows = await kv.scan('participant:', 5000);
-    const herinneringen = resend ? await stuurHerinneringen(rows, now, siteUrl0) : 0;
+    const herinneringen = resend ? (await stuurHerinneringen(rows, now, siteUrl0)) + (await stuurEhboHerinneringen(now, siteUrl0)) : 0;
     const reviews = resend ? await stuurReviewVerzoeken(rows, now) : { n: 0, uit: true };
     if (herinneringen || reviews.n) rows = await kv.scan('participant:', 5000);
     const fitVerstuurd = resend ? await stuurBhvFit(now, siteUrl0) : 0;

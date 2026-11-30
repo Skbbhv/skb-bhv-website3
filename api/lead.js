@@ -99,13 +99,19 @@ export default async function handler(req, res) {
         } catch (e) { console.error('EHBO-theorie bevestigingsmail mislukt:', e); }
       }
     }
+    if (bron === 'ehbo-aanvraag') {
+      const namen = (Array.isArray(body.deelnemers) ? body.deelnemers : []).slice(0, 200).map((x) => String(x).trim().slice(0, 160)).filter(Boolean);
+      const id = crypto.randomBytes(9).toString('base64url');
+      await kv.set(`ehboaanvraag:${id}`, { id, email, ...extra, deelnemers: namen, at, afgehandeld: false }, { ex: TTL });
+      extra.namenlijst = namen.length ? namen.length + ' namen opgegeven' : '';
+    }
     if (bron === 'ehbo-aanvraag' && process.env.RESEND_API_KEY) {
       try {
         const rij = (k, v) => v ? `<tr><td style="padding:4px 14px 4px 0;color:#666">${k}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>` : '';
         await new Resend(process.env.RESEND_API_KEY).emails.send({
           from: process.env.FROM_EMAIL || 'SKB BHV <onboarding@resend.dev>', to: 'info@skbbhv.nl', replyTo: email,
           subject: `EHBO-aanvraag: ${extra.pakket || 'EHBO'} × ${extra.aantal || 1} (${extra.naam || email})`,
-          html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111"><h2 style="margin:0 0 12px">Nieuwe EHBO-aanvraag</h2><table>${rij('Naam', extra.naam)}${rij('E-mail', email)}${rij('Telefoon', extra.tel)}${rij('Bedrijf', extra.bedrijf)}${rij('Pakket', extra.pakket)}${rij('Aantal', extra.aantal)}${rij('Waar', extra.waar)}${rij('Opmerking', extra.opm)}${rij('Pasjes excl. btw', extra.pas ? '€' + extra.pas : '')}${rij('Op locatie excl. btw', extra.locatie ? '€' + extra.locatie : '')}${rij('Totaal excl. btw', extra.excl ? '€' + extra.excl : '')}</table></div>`,
+          html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111"><h2 style="margin:0 0 12px">Nieuwe EHBO-aanvraag</h2><table>${rij('Naam', extra.naam)}${rij('E-mail', email)}${rij('Telefoon', extra.tel)}${rij('Bedrijf', extra.bedrijf)}${rij('Pakket', extra.pakket)}${rij('Aantal', extra.aantal)}${rij('Waar', extra.waar)}${rij('Opmerking', extra.opm)}${rij('Deelnemers', extra.namenlijst)}${rij('Pasjes excl. btw', extra.pas ? '€' + extra.pas : '')}${rij('Op locatie excl. btw', extra.locatie ? '€' + extra.locatie : '')}${rij('Totaal excl. btw', extra.excl ? '€' + extra.excl : '')}</table></div>`,
         });
       } catch (e) { console.error('EHBO-aanvraag mail mislukt:', e); }
     }

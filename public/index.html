@@ -3790,6 +3790,11 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
             <p style="font-size:14px;margin:0 0 12px;">Cursisten die de online EHBO-eindtoets hebben gehaald en hun adres hebben ingevuld. Maak hier hun pas aan en stuur hem naar dit adres.</p>
             <div id="ehTheorie" class="beheer-list"></div>
           </div>
+          <div class="panel" style="margin-bottom:20px;">
+            <h2 style="font-size:22px;margin-bottom:4px;">Aanvragen <span class="bt-count" id="ehAanvCount"></span></h2>
+            <p style="font-size:14px;margin:0 0 12px;">EHBO-aanvragen van de website, met de namen van deelnemers als die zijn opgegeven. Klik bij een naam op "Pas maken" om het formulier in te vullen.</p>
+            <div id="ehAanvragen" class="beheer-list"></div>
+          </div>
           <div class="ehbo-grid">
             <div class="panel ehbo-voor">
               <h2 style="font-size:22px;margin-bottom:6px;">EHBO-pas aanmaken</h2>
@@ -3839,6 +3844,8 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
                 <h2 style="font-size:22px;margin-bottom:4px;">EHBO-pasjes printen (Badgy)</h2>
                 <p style="font-size:14px;margin:0;">De Badgy print één zijde per keer: print eerst de voorkanten, draai de kaarten om en print daarna de achterkanten.</p>
               </div>
+              <input type="search" id="ehZoek" placeholder="Zoek op naam, e-mail, nummer, plaats" oninput="ehboRenderLijst()">
+              <button type="button" class="btn btn-outline btn-sm" onclick="ehboExportCsv()">Exporteer CSV</button>
               <select id="ehFilter" onchange="ehboRenderLijst()">
                 <option value="todo">Nog te printen</option>
                 <option value="done">Al geprint</option>
@@ -3874,6 +3881,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
                 <option value="progress">Bezig</option>
                 <option value="ready">Nog niet gestart</option>
               </select>
+              <button type="button" class="btn btn-outline btn-sm" onclick="beheerExportCsv()">Exporteer CSV</button>
             </div>
             <div id="beheerDeelnemers" class="beheer-list"></div>
           </div>
@@ -4079,9 +4087,12 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
           <div class="field"><label for="eaOpm">Opmerking (optioneel)</label>
             <textarea id="eaOpm" rows="3" maxlength="190" style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:8px;font-size:14.5px;font-family:'Inter';background:#fff;"></textarea>
           </div>
+          <div class="field"><label for="eaNamen">Namen deelnemers (optioneel, één per regel: naam; geboortedatum; e-mail)</label>
+            <textarea id="eaNamen" rows="3" maxlength="4000" placeholder="Jan de Vries; 04-05-1990; jan@bedrijf.nl" style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:8px;font-size:14.5px;font-family:'Inter';background:#fff;"></textarea></div>
           <label style="display:flex;gap:8px;align-items:center;font-size:14.5px;margin:0 0 12px;"><input type="checkbox" id="eaPas" style="width:auto;margin:0" onchange="ehboAanvTotaal()"> <span id="eaPasTxt">EHBO-pas erbij (€12,50 per pasje per persoon, excl. btw)</span></label>
           <p id="eaTotaal" style="font-size:14.5px;margin:4px 0 16px;color:var(--ink);"></p>
           <button class="btn btn-primary btn-block" id="eaBtn" onclick="ehboAanvVerstuur()">Aanvraag versturen →</button>
+          <button class="btn btn-outline btn-block" id="eaBetaal" style="margin-top:10px;" onclick="ehboBetaal()">Direct online betalen (iDEAL / kaart)</button>
           <div id="eaMsg" role="status" style="margin-top:14px;font-size:14.5px;line-height:1.55;"></div>
         </div>
         <div class="panel">
@@ -5046,11 +5057,15 @@ function elRender(){
       const sc = EL.opgeslagen.done[m.id];
       return '<button type="button" class="el-mod' + (sc ? ' klaar' : '') + '" onclick="elStartLes(' + i + ')"><span class="el-nr">' + (sc ? '✓' : (i+1)) + '</span><span class="el-mt"><b>' + elEsc(m.titel) + '</b><small>' + m.min + ' min · ' + m.vragen.length + ' oefenvragen' + (sc ? ' · beste score ' + sc.best + '/' + m.vragen.length : '') + '</small></span><span class="el-go">›</span></button>';
     }).join('');
-    const n = EL_EXAM_N, nodig = Math.ceil(n * EL_SLAAG);
-    const pg = EL.opgeslagen.pogingen || 0, behaald = ex && ex.geslaagd;
-    const knop = behaald ? '' : (pg >= 2 ? '<span class="el-geen">Geen herkansing meer. Neem contact met ons op.</span>' : '<button type="button" class="btn btn-primary" onclick="elStartExamen()">' + (pg === 1 ? 'Start herkansing' : 'Start eindtoets') + '</button>');
-    const examenKnop = '<div class="el-exam"><div><b>Eindtoets</b><small>' + n + ' vragen, minimaal ' + nodig + ' goed om te slagen. Je mag de eindtoets 1 keer herhalen' + (behaald ? '' : (pg === 1 ? ' (dit is je herkansing)' : (pg >= 2 ? '' : ' (1 gratis herkansing)'))) + '.</small></div>' + knop + '</div>';
+    const n = EL_EXAM_N, nodig = Math.ceil(n * EL_SLAAG), behaald = ex && ex.geslaagd;
+    const knop = behaald ? '' : '<button type="button" class="btn btn-primary" onclick="elStartExamen()">Start eindtoets</button>';
+    const examenKnop = '<div class="el-exam"><div><b>Eindtoets</b><small>' + n + ' vragen, minimaal ' + nodig + ' goed om te slagen. Je mag de eindtoets 1 keer herhalen.</small></div>' + knop + '</div>';
     el.innerHTML = voortgang + '<div class="el-lijst">' + lijst + '</div>' + examenKnop + (ex && ex.geslaagd ? elDiplomaBlok(ex) : '');
+    if(ex && ex.geslaagd && !ex.verstuurd){ const em = document.getElementById('elMail'); if(em){ em.value = ex.email || ''; em.readOnly = true; } const vn = document.getElementById('elVoor'); if(vn && ex.naam){ const dl = ex.naam.split(' '); vn.value = dl[0]; const ac = document.getElementById('elAchter'); if(ac) ac.value = dl.slice(1).join(' '); } }
+    return;
+  }
+  if(EL.scherm === 'exstart'){
+    el.innerHTML = voortgang + '<div class="panel"><button type="button" class="el-terug" onclick="elNaarOverzicht()">‹ Terug</button><h2 style="font-size:22px;margin:8px 0 10px;">Eindtoets starten</h2><p style="font-size:15px;line-height:1.6;">De eindtoets bestaat uit ' + EL_EXAM_N + ' vragen. Je hebt minimaal ' + Math.ceil(EL_EXAM_N*EL_SLAAG) + ' goede antwoorden nodig. Je mag de eindtoets 1 keer herhalen (maximaal 2 pogingen); een poging telt vanaf het moment dat je start. De vragen staan niet bij de oefenvragen.</p><div class="field-row"><div class="field"><label for="elExNaam">Je naam</label><input id="elExNaam" type="text" autocomplete="name"></div><div class="field"><label for="elExMail">Je e-mailadres</label><input id="elExMail" type="email" autocomplete="email"></div></div><button type="button" class="btn btn-primary btn-block" id="elExBtn" onclick="elExamStart()">Start eindtoets →</button><div id="elExMsg" role="status" style="margin-top:12px;font-size:14.5px;"></div></div>';
     return;
   }
   if(EL.scherm === 'les'){
@@ -5086,7 +5101,7 @@ function elDiplomaBlok(ex){
   const f = (id, l, t, ac) => '<div class="field"><label for="' + id + '">' + l + '</label><input id="' + id + '" type="' + (t||'text') + '" autocomplete="' + (ac||'off') + '"></div>';
   return '<div class="el-diploma el-form">' + kop + '<p>Vul je gegevens in voor je EHBO-pas. Wij sturen de pas naar dit adres.</p>' +
     '<div class="field-row">' + f('elVoor','Voornaam','text','given-name') + f('elAchter','Achternaam','text','family-name') + '</div>' +
-    '<div class="field-row">' + f('elGeb','Geboortedatum','date','bday') + f('elMail','E-mailadres','email','email') + '</div>' +
+    '<div class="field-row">' + f('elGeb','Geboortedatum','date','bday') + f('elMail','E-mailadres (zoals bij de toets)','email','email') + '</div>' +
     '<div class="field-row">' + f('elStraat','Straat en huisnummer','text','street-address') + f('elTel','Telefoon (optioneel)','tel','tel') + '</div>' +
     '<div class="field-row">' + f('elPc','Postcode','text','postal-code') + f('elPlaats','Plaats','text','address-level2') + '</div>' +
     '<button type="button" class="btn btn-primary btn-block" id="elSend" onclick="elVerstuur()">Gegevens versturen</button><div id="elMsg" role="status" style="margin-top:12px;font-size:14.5px;"></div></div>';
@@ -5097,7 +5112,7 @@ async function elVerstuur(){
   if(!v('elVoor') || !v('elAchter') || !v('elGeb') || !v('elMail') || !v('elStraat') || !v('elPc') || !v('elPlaats')){ m.style.color = '#B00A17'; m.textContent = 'Vul alle verplichte velden in.'; return; }
   const b = document.getElementById('elSend'); b.disabled = true; m.style.color = ''; m.textContent = 'Bezig met versturen…';
   try{
-    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: v('elMail'), bron:'ehbo-theorie', antwoorden: ex.antwoorden || [],
+    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: v('elMail'), bron:'ehbo-theorie', token: ex.token || '',
       extra:{ voornaam:v('elVoor'), achternaam:v('elAchter'), geboortedatum:v('elGeb'), straat:v('elStraat'), postcode:v('elPc'), plaats:v('elPlaats'), tel:v('elTel'), score:ex.score, totaal:ex.totaal, behaald:ex.datum.slice(0,10) } }) });
     const d = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(d.error || 'Versturen mislukt.');
@@ -5113,31 +5128,47 @@ function elMaakVraag(v){ // opties door elkaar, juiste index bijhouden
   return { q:v.q, h:elHash(v.q), o:idx.map(i => v.o[i]), a:idx.indexOf(v.a), u:v.u };
 }
 function elStartQuiz(){ EL.vragen = elShuffle(EL_MODULES[EL.mod].vragen).map(elMaakVraag); EL.vraag = 0; EL.antw = []; EL.scherm = 'quiz'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
-function elStartExamen(){
-  const alle = [];
-  EL_MODULES.forEach(m => m.vragen.forEach(v => alle.push(v)));
-  EL.examen = { vragen: elShuffle(alle).slice(0, EL_EXAM_N).map(elMaakVraag) }; EL.vraag = 0; EL.antw = []; EL.scherm = 'examen'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
+function elStartExamen(){ EL.scherm = 'exstart'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
+async function elExamStart(){
+  const naam = document.getElementById('elExNaam').value.trim(), mail = document.getElementById('elExMail').value.trim();
+  const m = document.getElementById('elExMsg'), b = document.getElementById('elExBtn');
+  if(!naam || !mail){ m.style.color = '#B00A17'; m.textContent = 'Vul je naam en e-mailadres in.'; return; }
+  b.disabled = true; m.style.color = ''; m.textContent = 'Vragen ophalen…';
+  try{
+    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ bron:'ehbo-toets-start', email: mail, naam })});
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(d.error || 'Starten mislukt. Probeer het later opnieuw.');
+    EL.examen = { sessie: d.sessie, email: mail, naam, vragen: d.vragen }; EL.vraag = 0; EL.antw = []; EL.scherm = 'examen'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
+  }catch(e){ m.style.color = '#B00A17'; m.textContent = e.message; b.disabled = false; }
+}
+async function elExamAfronden(){
+  const ex = EL.examen, lijst = ex.vragen;
+  document.getElementById('elApp').innerHTML = '<div class="panel el-uitslag"><h2>Bezig met nakijken…</h2></div>';
+  try{
+    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ bron:'ehbo-toets-nakijken', email: ex.email, sessie: ex.sessie, antwoorden: lijst.map((v, i) => [v.id, v.o[EL.antw[i]]]) })});
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(d.error || 'Nakijken mislukt.');
+    if(d.geslaagd){ EL.opgeslagen.exam = { geslaagd:true, score:d.goed, totaal:d.totaal, datum:new Date().toISOString(), verstuurd:false, token:d.token, email:ex.email, naam:ex.naam }; elBewaar(); }
+    EL.uitslag = { ok:d.geslaagd, titel: d.geslaagd ? 'Geslaagd voor de eindtoets!' : 'Net niet gehaald', score:d.goed, totaal:d.totaal,
+      tekst: d.geslaagd ? 'Goed gedaan. Vul hierna je gegevens in voor je EHBO-pas; de praktijk plannen we daarna met je in.' : 'Je had minimaal ' + d.nodig + ' goede antwoorden nodig. Loop de onderdelen nog eens door.' + (d.herkansingOver ? ' Je hebt nog 1 herkansing.' : ' Je hebt geen herkansing meer; neem contact met ons op via info@skbbhv.nl.'),
+      knoppen: d.geslaagd ? '<button class="btn btn-primary" onclick="elNaarOverzicht()">Gegevens voor je EHBO-pas invullen →</button>' : '<button class="btn btn-outline" onclick="elNaarOverzicht()">Naar de onderdelen</button>' + (d.herkansingOver ? '<button class="btn btn-primary" onclick="elStartExamen()">Start herkansing</button>' : '') };
+  }catch(e){
+    EL.uitslag = { ok:false, titel:'Nakijken mislukt', score:0, totaal:lijst.length, tekst:e.message, knoppen:'<button class="btn btn-outline" onclick="elNaarOverzicht()">Naar overzicht</button>' };
+  }
+  EL.scherm = 'uitslag'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
 }
 function elKies(i){ EL.antw[EL.vraag] = i; elRender(); }
 function elVolgende(){
   const lijst = EL.scherm === 'quiz' ? EL.vragen : EL.examen.vragen;
   if(EL.vraag < lijst.length - 1){ EL.vraag++; elRender(); window.scrollTo({top:0, behavior:'smooth'}); return; }
+  if(EL.scherm === 'examen'){ elExamAfronden(); return; }
   const goed = lijst.reduce((n, v, i) => n + (EL.antw[i] === v.a ? 1 : 0), 0), tot = lijst.length;
-  if(EL.scherm === 'quiz'){
-    const m = EL_MODULES[EL.mod], prev = EL.opgeslagen.done[m.id];
-    EL.opgeslagen.done[m.id] = { best: Math.max(goed, prev ? prev.best : 0) }; elBewaar();
-    const volgend = EL.mod + 1 < EL_MODULES.length;
-    EL.uitslag = { ok: goed >= Math.ceil(tot*0.75), titel: goed === tot ? 'Alles goed!' : 'Onderdeel afgerond', score: goed, totaal: tot,
-      tekst: goed === tot ? 'Je beheerst dit onderdeel.' : 'Lees de les nog eens door als je wilt. Je kunt de vragen zo vaak herhalen als je wilt.',
-      knoppen: '<button class="btn btn-outline" onclick="elStartLes(' + EL.mod + ')">Les opnieuw lezen</button>' + (volgend ? '<button class="btn btn-primary" onclick="elStartLes(' + (EL.mod+1) + ')">Volgend onderdeel →</button>' : '<button class="btn btn-primary" onclick="elNaarOverzicht()">Naar de eindtoets</button>') };
-  } else {
-    const nodig = Math.ceil(tot * EL_SLAAG), ok = goed >= nodig;
-    EL.opgeslagen.pogingen = (EL.opgeslagen.pogingen || 0) + 1; elBewaar();
-    if(ok){ EL.opgeslagen.exam = { geslaagd:true, score:goed, totaal:tot, datum:new Date().toISOString(), verstuurd: false, antwoorden: lijst.map((v, i) => [v.h, v.o[EL.antw[i]]]) }; elBewaar(); }
-    EL.uitslag = { ok, titel: ok ? 'Geslaagd voor de eindtoets!' : 'Net niet gehaald', score: goed, totaal: tot,
-      tekst: ok ? 'Goed gedaan. Je theorie is klaar. Vul hierna je gegevens in voor je EHBO-pas; de praktijk plannen we daarna met je in.' : 'Je had minimaal ' + nodig + ' goede antwoorden nodig. Loop de onderdelen nog eens door.' + (EL.opgeslagen.pogingen < 2 ? ' Je hebt nog 1 herkansing.' : ' Je hebt geen herkansing meer; neem contact met ons op.'),
-      knoppen: ok ? '<button class="btn btn-primary" onclick="elNaarOverzicht()">Gegevens voor je EHBO-pas invullen →</button>' : '<button class="btn btn-outline" onclick="elNaarOverzicht()">Naar de onderdelen</button>' + (EL.opgeslagen.pogingen < 2 ? '<button class="btn btn-primary" onclick="elStartExamen()">Start herkansing</button>' : '') };
-  }
+  const m = EL_MODULES[EL.mod], prev = EL.opgeslagen.done[m.id];
+  EL.opgeslagen.done[m.id] = { best: Math.max(goed, prev ? prev.best : 0) }; elBewaar();
+  const volgend = EL.mod + 1 < EL_MODULES.length;
+  EL.uitslag = { ok: goed >= Math.ceil(tot*0.75), titel: goed === tot ? 'Alles goed!' : 'Onderdeel afgerond', score: goed, totaal: tot,
+    tekst: goed === tot ? 'Je beheerst dit onderdeel.' : 'Lees de les nog eens door als je wilt. Je kunt de vragen zo vaak herhalen als je wilt.',
+    knoppen: '<button class="btn btn-outline" onclick="elStartLes(' + EL.mod + ')">Les opnieuw lezen</button>' + (volgend ? '<button class="btn btn-primary" onclick="elStartLes(' + (EL.mod+1) + ')">Volgend onderdeel →</button>' : '<button class="btn btn-primary" onclick="elNaarOverzicht()">Naar de eindtoets</button>') };
   EL.scherm = 'uitslag'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
 }
 
@@ -5549,7 +5580,25 @@ function ehboAanvTotaal(){
   const delen = [r.k.naam + ' × ' + r.n + ': €' + f(r.k.prijs * r.n)];
   if(r.pas) delen.push('pasjes: €' + f(r.pas));
   if(r.loc) delen.push('op locatie: €' + f(r.loc));
+  document.getElementById('eaBetaal').style.display = document.getElementById('eaPakket').value === 'ehbo' ? '' : 'none';
   document.getElementById('eaTotaal').innerHTML = delen.join(' + ') + '<br>Totaal: <b>€' + f(r.excl * 1.21) + '</b> incl. btw (€' + f(r.excl) + ' excl. btw)';
+}
+async function ehboBetaal(){
+  const v = id => document.getElementById(id).value.trim();
+  const msg = document.getElementById('eaMsg'), btn = document.getElementById('eaBetaal');
+  msg.style.color = '#B3261E';
+  if(!v('eaNaam') || !v('eaEmail') || !v('eaTel')){ msg.textContent = 'Vul je naam, e-mailadres en telefoonnummer in.'; return; }
+  const bg = ehboAanvBereken(), dl = v('eaNaam').split(/\s+/);
+  btn.disabled = true; msg.style.color = ''; msg.textContent = 'Je gaat naar de betaalpagina…';
+  try{
+    const r = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
+      pkg:'ehbo', qty:bg.n, withPasje: document.getElementById('eaPas').checked, onLocation: v('eaLocatie') === 'op locatie',
+      buyer:{ first: dl[0], last: dl.slice(1).join(' ') || '-', email: v('eaEmail'), company: v('eaBedrijf'), tel: v('eaTel'),
+        namen: document.getElementById('eaNamen').value.split('\n').map(x => x.trim()).filter(Boolean).join(' | ') } }) });
+    const j = await r.json().catch(() => ({}));
+    if(!r.ok || !j.url) throw new Error(j.error || 'Betalen starten mislukt. Probeer de aanvraag.');
+    window.location.href = j.url;
+  }catch(e){ msg.style.color = '#B3261E'; msg.textContent = e.message; btn.disabled = false; }
 }
 async function ehboAanvVerstuur(){
   const v = id => document.getElementById(id).value.trim();
@@ -5561,13 +5610,14 @@ async function ehboAanvVerstuur(){
   try{
     const r = await fetch('/api/lead', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
       email: v('eaEmail'), bron: 'ehbo-aanvraag',
-      extra: { naam:v('eaNaam'), tel:v('eaTel'), bedrijf:v('eaBedrijf'), pakket:k.naam, aantal:n, waar:v('eaLocatie'), opm:v('eaOpm'), excl:bg.excl, pas:bg.pas, locatie:bg.loc }
+      extra: { naam:v('eaNaam'), tel:v('eaTel'), bedrijf:v('eaBedrijf'), pakket:k.naam, aantal:n, waar:v('eaLocatie'), opm:v('eaOpm'), excl:bg.excl, pas:bg.pas, locatie:bg.loc },
+      deelnemers: document.getElementById('eaNamen').value.split('\n').map(x => x.trim()).filter(Boolean)
     })});
     const j = await r.json().catch(() => ({}));
     if(!r.ok) throw new Error(j.error || 'Versturen mislukt. Probeer het later opnieuw of mail naar info@skbbhv.nl.');
     msg.style.color = '#0A7A3A';
     msg.textContent = 'Bedankt! We hebben je aanvraag ontvangen en nemen binnen één werkdag contact met je op.';
-    ['eaNaam','eaEmail','eaTel','eaBedrijf','eaOpm'].forEach(id => { document.getElementById(id).value = ''; });
+    ['eaNaam','eaEmail','eaTel','eaBedrijf','eaOpm','eaNamen'].forEach(id => { document.getElementById(id).value = ''; });
   }catch(e){ msg.style.color = '#B3261E'; msg.textContent = e.message; }
   finally{ btn.disabled = false; }
 }
@@ -6755,7 +6805,7 @@ async function ehboLaad(){
     const d = await beheerApi('ehboList');
     EHBO.lijst = d.pasjes || []; EHBO.geladen = true;
     ehboRenderLijst();
-    ehboTheorieLaad();
+    ehboTheorieLaad(); ehboAanvLaad();
   }catch(e){ ehboMsg('EHBO-pasjes laden mislukt: ' + e.message, true); }
 }
 function ehboRenderLijst(){
@@ -6765,6 +6815,8 @@ function ehboRenderLijst(){
   document.getElementById('btEhboCount').textContent = todo ? todo : '';
   if(f === 'todo') L = L.filter(p => !p.pasPrintedAt);
   if(f === 'done') L = L.filter(p => p.pasPrintedAt);
+  const zq = ((document.getElementById('ehZoek') || {}).value || '').toLowerCase().trim();
+  if(zq) L = L.filter(p => [p.first, p.last, p.email, p.ehboNumber, p.plaats, p.postcode, p.straat, p.kwal].join(' ').toLowerCase().includes(zq));
   EHBO.zichtbaar = L;
   const zicht = new Set(L.map(p => p.id));
   Array.from(EHBO.gekozen).forEach(t => { if(!zicht.has(t)) EHBO.gekozen.delete(t); });
@@ -6814,6 +6866,75 @@ async function ehboAanmaken(){
   }catch(e){ ehboMsg(e.message, true); }
   finally{ btn.disabled = false; }
 }
+function csvDownload(naam, kop, rijen){
+  const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+  const tekst = '\ufeff' + [kop].concat(rijen).map(r => r.map(q).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([tekst], {type:'text/csv;charset=utf-8'}));
+  a.download = naam + '-' + new Date().toISOString().slice(0,10) + '.csv';
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+function ehboExportCsv(){
+  const L = EHBO.zichtbaar && EHBO.zichtbaar.length ? EHBO.zichtbaar : EHBO.lijst;
+  csvDownload('ehbo-pasjes', ['Pasnummer','Voornaam','Achternaam','Geboortedatum','Kwalificatie','Behaald op','Geldig t/m','E-mail','Telefoon','Straat','Postcode','Plaats','Geprint'],
+    L.map(p => [p.ehboNumber, p.first, p.last, p.birthdate, p.kwal, p.passDate, p.validUntil, p.email, p.tel, p.straat, p.postcode, p.plaats, p.pasPrintedAt ? p.pasPrintedAt.slice(0,10) : '']));
+}
+function beheerExportCsv(){
+  csvDownload('bhv-deelnemers', ['Voornaam','Achternaam','Status','Pakket','Bedrijf','E-mail','Certificaatnummer','Pasnummer','Behaald op','Score %','Pas geprint'],
+    BEHEER.lijst.map(p => [p.first, p.last, STATUS_NL[p.status || 'ready'] || p.status, p.pkg, p.company, p.buyerEmail || p.orderEmail, p.certNumber, p.pasNumber, p.passDate, p.pct, p.pasPrintedAt ? p.pasPrintedAt.slice(0,10) : '']));
+}
+async function ehboTheorieAfronden(id){
+  const t = (EHBO.theorie || []).find(x => x.id === id); if(!t) return;
+  const v = f => document.getElementById(f).value.trim();
+  if(!confirm('Praktijk afgerond voor ' + t.first + ' ' + t.last + '?\n\nDe EHBO-pas wordt aangemaakt (' + v('ehKwal') + ', ' + v('ehJaren') + ' jaar geldig) en het certificaat wordt gemaild naar ' + t.email + '.')) return;
+  ehboMsg('Bezig met aanmaken…');
+  try{
+    const d = await beheerApi('ehboAdd', { first:t.first, last:t.last, birthdate:t.birthdate, kwal:v('ehKwal'), jaren:+v('ehJaren'), passDate: v('ehDate') || null,
+      email:t.email, sendMail:true, straat:t.straat, postcode:t.postcode, plaats:t.plaats, tel:t.tel, theorieId:id });
+    EHBO.lijst.unshift(d.pas); EHBO.gekozen.add(d.pas.id); t.pasId = d.pas.id;
+    document.getElementById('ehFilter').value = 'todo'; ehboRenderLijst(); ehboTheorieRender();
+    ehboMsg('✓ EHBO-pas ' + d.pas.ehboNumber + ' aangemaakt voor ' + t.first + ' ' + t.last + '. ' + (d.mailSent ? 'Certificaat gemaild.' : 'Certificaat niet gemaild: ' + (d.mailReason || '')), !d.mailSent);
+  }catch(e){ ehboMsg(e.message, true); }
+}
+async function ehboAanvLaad(){
+  try{ const d = await beheerApi('ehboAanvraagList'); EHBO.aanvragen = d.lijst || []; ehboAanvRender(); }
+  catch(e){ ehboMsg('Aanvragen laden mislukt: ' + e.message, true); }
+}
+function ehboParseNaam(regel){
+  const d = String(regel).split(/[;\t]|,(?=\s*\d)/).map(x => x.trim());
+  const naam = (d[0] || '').split(/\s+/), voor = naam.shift() || '', achter = naam.join(' ');
+  let geb = d[1] || ''; const m = geb.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/);
+  if(m) geb = m[3] + '-' + m[2].padStart(2,'0') + '-' + m[1].padStart(2,'0');
+  return { voor, achter, geb: /^\d{4}-\d{2}-\d{2}$/.test(geb) ? geb : '', mail: (d[2] || '').includes('@') ? d[2] : (geb.includes('@') ? geb : '') };
+}
+function ehboAanvRender(){
+  const L = EHBO.aanvragen || [], el = document.getElementById('ehAanvragen'); if(!el) return;
+  document.getElementById('ehAanvCount').textContent = L.filter(a => !a.afgehandeld).length || '';
+  el.innerHTML = L.length ? L.map(a => {
+    const id = beheerEsc(a.id);
+    const namen = (a.deelnemers || []).map((r, i) => '<span style="display:flex;gap:8px;align-items:center;"><span>' + beheerEsc(r) + '</span><button type="button" class="ehbo-del" style="padding:2px 8px" onclick="ehboAanvNaarForm(\'' + id + '\',' + i + ')">Pas maken</button></span>').join('');
+    return '<div class="bh-row"><div class="bh-main"><b>' + beheerEsc(a.naam || a.email) + (a.bedrijf ? ' · ' + beheerEsc(a.bedrijf) : '') + '</b>'
+      + '<span>' + beheerEsc([a.pakket + ' × ' + a.aantal, a.waar, a.email, a.tel, formatDateNL((a.at || '').slice(0,10))].filter(Boolean).join(' · ')) + '</span>'
+      + (a.opm ? '<span>Opmerking: ' + beheerEsc(a.opm) + '</span>' : '') + (namen ? '<div style="margin-top:6px">' + namen + '</div>' : '') + '</div>'
+      + '<div class="bh-side">' + (a.afgehandeld ? '<span class="bh-tag ok">Afgehandeld</span>' : '<span class="bh-tag todo">Open</span>')
+      + '<span class="bh-acts"><button type="button" onclick="ehboAanvZet(\'' + id + '\', ' + (a.afgehandeld ? 'false' : 'true') + ')">' + (a.afgehandeld ? 'Weer open' : 'Afgehandeld') + '</button><button type="button" onclick="ehboAanvZet(\'' + id + '\', null)">Verwijderen</button></span></div></div>';
+  }).join('') : '<p class="bh-leeg">Geen aanvragen.</p>';
+}
+function ehboAanvNaarForm(id, i){
+  const a = (EHBO.aanvragen || []).find(x => x.id === id); if(!a) return;
+  const n = ehboParseNaam(a.deelnemers[i]), z = (f, v) => { document.getElementById(f).value = v || ''; };
+  z('ehFirst', n.voor); z('ehLast', n.achter); z('ehBirth', n.geb); z('ehEmail', n.mail || ''); z('ehStraat',''); z('ehPc',''); z('ehPlaats',''); z('ehTel', '');
+  EHBO.theorieId = null; ehboVoorbeeld();
+  ehboMsg('Gegevens van ' + n.voor + ' ' + n.achter + ' ingevuld.' + (n.geb ? '' : ' Vul de geboortedatum aan.'));
+  document.getElementById('ehFirst').scrollIntoView({behavior:'smooth', block:'center'});
+}
+async function ehboAanvZet(id, afgehandeld){
+  try{
+    if(afgehandeld === null){ if(!confirm('Aanvraag verwijderen?')) return; await beheerApi('ehboAanvraagUpdate', { id, verwijder:true }); EHBO.aanvragen = EHBO.aanvragen.filter(x => x.id !== id); }
+    else { const r = await beheerApi('ehboAanvraagUpdate', { id, afgehandeld }); Object.assign(EHBO.aanvragen.find(x => x.id === id), r.aanvraag); }
+    ehboAanvRender();
+  }catch(e){ ehboMsg(e.message, true); }
+}
 async function ehboTheorieLaad(){
   try{ const d = await beheerApi('ehboTheorieList'); EHBO.theorie = d.lijst || []; ehboTheorieRender(); }
   catch(e){ ehboMsg('Theorielijst laden mislukt: ' + e.message, true); }
@@ -6828,7 +6949,7 @@ function ehboTheorieRender(){
       + '<span>' + beheerEsc([t.email, t.tel, 'score ' + t.score + '/' + t.totaal, 'behaald ' + formatDateNL(t.behaald)].filter(Boolean).join(' · ')) + '</span>'
       + '<span>Adres: ' + beheerEsc(t.straat + ', ' + t.postcode + ' ' + t.plaats) + '</span></div>'
       + '<div class="bh-side">' + (t.pasId ? '<span class="bh-tag ok">Pas aangemaakt</span>' : '<span class="bh-tag todo">Pas maken</span>')
-      + '<span class="bh-acts">' + (t.pasId ? '' : '<button type="button" onclick="ehboTheorieNaarForm(\'' + id + '\')">Pas aanmaken</button>') + '<button type="button" onclick="ehboTheorieWeg(\'' + id + '\')">Verwijderen</button></span></div></div>';
+      + '<span class="bh-acts">' + (t.pasId ? '' : '<button type="button" onclick="ehboTheorieAfronden(\'' + id + '\')">Praktijk afgerond</button><button type="button" onclick="ehboTheorieNaarForm(\'' + id + '\')">Alleen invullen</button>') + '<button type="button" onclick="ehboTheorieWeg(\'' + id + '\')">Verwijderen</button></span></div></div>';
   }).join('') : '<p class="bh-leeg">Nog niemand heeft de eindtoets gehaald.</p>';
 }
 function ehboTheorieNaarForm(id){
@@ -7370,7 +7491,11 @@ async function dismissCookieNotice(){
   }
 
   const go = params.get('go');
-  if(go && ['pricing','why','faq','contact','about','login'].includes(go)){ goTo(go); return; }
+  if(go && ['pricing','why','faq','contact','about','login','ehbo','ehbo-leren'].includes(go)){
+    goTo(go);
+    if(params.get('betaald')) setTimeout(() => { const m = document.getElementById('eaMsg'); if(m){ m.style.color = '#0A7A3A'; m.textContent = 'Bedankt voor je betaling! Je ontvangt een factuur per e-mail en we nemen binnen één werkdag contact op om een datum in te plannen.'; m.scrollIntoView({behavior:'smooth', block:'center'}); } }, 200);
+    return;
+  }
 
   const participantToken = params.get('p');
   if(participantToken){
