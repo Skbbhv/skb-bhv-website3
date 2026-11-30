@@ -5,7 +5,7 @@ import { kv } from './_lib/kv.js';
 import { isValidEmail, normalizeEmail } from './_lib/accounts.js';
 import { Resend } from 'resend';
 
-const BRONNEN = ['oefentoets', 'bhv-plan', 'rekentool', 'ehbo-aanvraag'];
+const BRONNEN = ['oefentoets', 'bhv-plan', 'rekentool', 'ehbo-aanvraag', 'ehbo-theorie'];
 const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const TTL = 60 * 60 * 24 * 365 * 2;
 
@@ -25,8 +25,33 @@ export default async function handler(req, res) {
     for (const [key, v] of Object.entries(src).slice(0, 20)) {
       if (['string', 'number', 'boolean'].includes(typeof v)) extra[String(key).slice(0, 30)] = typeof v === 'string' ? v.slice(0, 200) : v;
     }
+    if (bron === 'ehbo-theorie') {
+      const c = (x, m = 80) => String(x ?? '').trim().slice(0, m);
+      const t = Number(extra.totaal), sc = Number(extra.score);
+      if (!c(extra.voornaam) || !c(extra.achternaam) || !/^\d{4}-\d{2}-\d{2}$/.test(c(extra.geboortedatum, 10)) || !c(extra.straat) || !c(extra.postcode, 10) || !c(extra.plaats)) {
+        return res.status(400).json({ error: 'Vul alle verplichte velden in.' });
+      }
+      if (!(t >= 50) || !(sc >= Math.ceil(t * 0.8)) || sc > t) return res.status(400).json({ error: 'Eindtoets niet behaald.' });
+    }
     const at = new Date().toISOString();
     await kv.set(`lead:${at}:${crypto.randomBytes(3).toString('hex')}`, { email, bron, extra, at }, { ex: TTL });
+    if (bron === 'ehbo-theorie') {
+      const id = crypto.randomBytes(9).toString('base64url');
+      const rec = { id, first: String(extra.voornaam).trim(), last: String(extra.achternaam).trim(), birthdate: String(extra.geboortedatum), email,
+        straat: String(extra.straat).trim(), postcode: String(extra.postcode).trim().toUpperCase(), plaats: String(extra.plaats).trim(), tel: String(extra.tel || '').trim(),
+        score: Number(extra.score), totaal: Number(extra.totaal), behaald: String(extra.behaald || at.slice(0, 10)), at, pasId: null };
+      await kv.set(`ehbotheorie:${id}`, rec, { ex: TTL });
+      if (process.env.RESEND_API_KEY) {
+        try {
+          const rij = (k, v) => v ? `<tr><td style="padding:4px 14px 4px 0;color:#666">${k}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>` : '';
+          await new Resend(process.env.RESEND_API_KEY).emails.send({
+            from: process.env.FROM_EMAIL || 'SKB BHV <onboarding@resend.dev>', to: 'info@skbbhv.nl', replyTo: email,
+            subject: `EHBO-theorie behaald: ${rec.first} ${rec.last} (${rec.score}/${rec.totaal})`,
+            html: `<div style="font-family:Arial,sans-serif;font-size:15px;color:#111"><h2 style="margin:0 0 12px">EHBO-theorie behaald</h2><p>Deze cursist heeft de online EHBO-eindtoets gehaald en staat klaar in het beheer (tab EHBO-pasjes) om de pas te maken en te versturen.</p><table>${rij('Naam', rec.first + ' ' + rec.last)}${rij('Geboortedatum', rec.birthdate)}${rij('E-mail', email)}${rij('Telefoon', rec.tel)}${rij('Adres', rec.straat)}${rij('Postcode en plaats', rec.postcode + ' ' + rec.plaats)}${rij('Score', rec.score + ' van ' + rec.totaal)}</table></div>`,
+          });
+        } catch (e) { console.error('EHBO-theorie mail mislukt:', e); }
+      }
+    }
     if (bron === 'ehbo-aanvraag' && process.env.RESEND_API_KEY) {
       try {
         const rij = (k, v) => v ? `<tr><td style="padding:4px 14px 4px 0;color:#666">${k}</td><td style="padding:4px 0"><b>${esc(v)}</b></td></tr>` : '';

@@ -155,11 +155,12 @@ export default async function handler(req, res) {
     // Nieuwe leads (oefentoets, BHV-plan, rekentool) van de afgelopen 24 uur
     const leadRows = await kv.scan('lead:', 2000);
     const leads = leadRows.map((r) => r.value).filter((v) => v && v.at && new Date(v.at).getTime() >= since);
-    const BRON = { oefentoets: 'Oefentoets', 'bhv-plan': 'BHV-plan template', rekentool: 'Rekentool', 'ehbo-aanvraag': 'EHBO-aanvraag' };
+    const BRON = { oefentoets: 'Oefentoets', 'bhv-plan': 'BHV-plan template', rekentool: 'Rekentool', 'ehbo-aanvraag': 'EHBO-aanvraag', 'ehbo-theorie': 'EHBO-theorie behaald' };
     const leadInfo = (l) => {
       const x = l.extra || {};
       if (l.bron === 'oefentoets') return `score ${x.score}/${x.van}`;
       if (l.bron === 'rekentool') return [x.bedrijf, x.mw && `${x.mw} medewerkers`, x.q && `${x.q} BHV'ers`, x.excl && `€${Number(x.excl).toFixed(2)} excl.`].filter(Boolean).join(' · ');
+      if (l.bron === 'ehbo-theorie') return [`${x.voornaam || ''} ${x.achternaam || ''}`.trim(), x.plaats, x.score && `${x.score}/${x.totaal}`].filter(Boolean).join(' · ');
       if (l.bron === 'ehbo-aanvraag') return [x.naam, x.tel, x.bedrijf, x.pakket && `${x.pakket} × ${x.aantal}`, x.waar].filter(Boolean).join(' · ');
       return '';
     };

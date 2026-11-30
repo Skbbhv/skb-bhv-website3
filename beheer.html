@@ -3790,6 +3790,11 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
         </div>
 
         <div class="beheer-pane" data-pane="ehbo" style="display:none;">
+          <div class="panel" style="margin-bottom:20px;">
+            <h2 style="font-size:22px;margin-bottom:4px;">Theorie behaald <span class="bt-count" id="ehThCount"></span></h2>
+            <p style="font-size:14px;margin:0 0 12px;">Cursisten die de online EHBO-eindtoets hebben gehaald en hun adres hebben ingevuld. Maak hier hun pas aan en stuur hem naar dit adres.</p>
+            <div id="ehTheorie" class="beheer-list"></div>
+          </div>
           <div class="ehbo-grid">
             <div class="panel ehbo-voor">
               <h2 style="font-size:22px;margin-bottom:6px;">EHBO-pas aanmaken</h2>
@@ -3813,6 +3818,14 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
                     <option value="1">1 jaar</option><option value="2">2 jaar</option><option value="3">3 jaar</option>
                   </select>
                 </div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="ehStraat">Straat en huisnummer (voor de pas)</label><input id="ehStraat" type="text" autocomplete="off"></div>
+                <div class="field"><label for="ehPc">Postcode</label><input id="ehPc" type="text" autocomplete="off"></div>
+              </div>
+              <div class="field-row">
+                <div class="field"><label for="ehPlaats">Plaats</label><input id="ehPlaats" type="text" autocomplete="off"></div>
+                <div class="field"><label for="ehTel">Telefoon</label><input id="ehTel" type="text" autocomplete="off"></div>
               </div>
               <div class="field"><label for="ehEmail">E-mailadres (voor het certificaat)</label><input id="ehEmail" type="email" autocomplete="off" placeholder="naam@bedrijf.nl"></div>
               <label style="display:flex;gap:8px;align-items:center;font-size:14px;margin:0 0 14px;"><input type="checkbox" id="ehMail" checked style="width:auto;margin:0"> Certificaat direct mailen</label>
@@ -4010,7 +4023,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
         <h2>EHBO-cursus, los of samen met BHV</h2>
         <p>Eerste hulp bij ongevallen leer je in de praktijk. Je krijgt een eigen EHBO-pas van SKB BHV met QR-code, zodat iedereen de echtheid direct kan controleren. Voor één persoon of voor je hele team, ook op jullie eigen locatie.</p>
       </div>
-      <div class="el-banner"><div><b>EHBO e-learning: theorie online</b><span>9 onderdelen met oefenvragen en een eindtoets, in je eigen tempo.</span></div><button type="button" class="btn btn-primary" onclick="goTo('ehbo-leren')">Start e-learning</button></div>
+      <div class="el-banner"><div><b>EHBO e-learning: theorie online</b><span>9 onderdelen met oefenvragen en een eindtoets van 50 vragen, in je eigen tempo.</span></div><button type="button" class="btn btn-primary" onclick="goTo('ehbo-leren')">Start e-learning</button></div>
       <div class="pricing-wrap" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));max-width:820px;margin:0 auto;">
         <div class="price-card">
           <h3>EHBO</h3>
@@ -4865,7 +4878,10 @@ const EL_MODULES = [
     {q:'Wat is de eerste stap bij een ongeval?', o:['Direct het slachtoffer verplaatsen','Zorgen dat de situatie veilig is','Een ambulance laten komen zonder iets te doen','Het slachtoffer iets te drinken geven'], a:1, u:'Eerst veiligheid: zo word je niet zelf een slachtoffer.'},
     {q:'Welke informatie geef je bij een 112-melding?', o:['Alleen je naam','Alleen wat er is gebeurd','Wie je bent, wat er is gebeurd, waar het is en hoeveel slachtoffers','Alleen het adres'], a:2, u:'Wie, wat, waar en aantal slachtoffers; blijf daarna aan de lijn.'},
     {q:'Hoe lang kijk je maximaal of iemand normaal ademt?', o:['Maximaal 10 seconden','1 minuut','5 minuten','Zo lang als nodig'], a:0, u:'Maximaal 10 seconden. Twijfel je, behandel het dan als niet-normaal.'},
-    {q:'Je vermoedt een nek- of rugletsel. Wat doe je?', o:['Het slachtoffer meteen rechtop zetten','Het slachtoffer zo min mogelijk bewegen, tenzij direct gevaar dreigt','Het slachtoffer laten lopen','Een kussen onder de nek leggen'], a:1, u:'Beweeg het slachtoffer zo min mogelijk, behalve bij direct gevaar of als reanimatie nodig is.'}]},
+    {q:'Je vermoedt een nek- of rugletsel. Wat doe je?', o:['Het slachtoffer meteen rechtop zetten','Het slachtoffer zo min mogelijk bewegen, tenzij direct gevaar dreigt','Het slachtoffer laten lopen','Een kussen onder de nek leggen'], a:1, u:'Beweeg het slachtoffer zo min mogelijk, behalve bij direct gevaar of als reanimatie nodig is.'},
+    {q:"Waarom draag je bij voorkeur handschoenen bij bloed of wondvocht?", o:["Om warm te blijven", "Om jezelf te beschermen tegen besmetting", "Om sneller te kunnen werken", "Het is niet nodig"], a:1, u:"Handschoenen beschermen jou en het slachtoffer tegen besmetting."},
+    {q:"Wanneer bel je 112?", o:["Alleen als het slachtoffer erom vraagt", "Bij bewusteloosheid, ernstig letsel of als je twijfelt", "Pas na een uur", "Nooit, je belt de huisarts"], a:1, u:"Bij ernstig letsel, bewusteloosheid of twijfel bel je direct 112."},
+    {q:"Hoe stel je een ongedeerd bij bewustzijn zijnde slachtoffer gerust?", o:["Niets zeggen", "Rustig praten, uitleggen wat je doet en bij het slachtoffer blijven", "Weglopen om hulp te halen en niet terugkomen", "Zeggen dat het wel meevalt zonder uitleg"], a:1, u:"Rustig praten, uitleg geven en blijven helpt het slachtoffer."}]},
  { id:'reanimatie', titel:'Reanimatie en AED (volwassene)', min:8,
    intro:'Bij een hartstilstand telt elke minuut. Snel starten met borstcompressies en een AED gebruiken verdubbelt de overlevingskans.',
    punten:[
@@ -4880,7 +4896,10 @@ const EL_MODULES = [
     {q:'Op welke diepte druk je bij een volwassene de borst in?', o:['1 tot 2 cm','3 tot 4 cm','5 tot 6 cm','8 tot 10 cm'], a:2, u:'5 tot 6 cm, en laat de borst helemaal terugveren.'},
     {q:'Wat is de verhouding borstcompressies en beademingen?', o:['15:2','30:2','5:1','30:5'], a:1, u:'30 compressies, dan 2 beademingen.'},
     {q:'Wat is het juiste tempo van de borstcompressies?', o:['60 tot 80 per minuut','100 tot 120 per minuut','140 tot 160 per minuut','Zo snel mogelijk'], a:1, u:'100 tot 120 per minuut.'},
-    {q:'De AED analyseert het hartritme. Wat doe je?', o:['Doorgaan met borstcompressies','Het slachtoffer niet aanraken','Het slachtoffer beademen','De elektroden even verplaatsen'], a:1, u:'Tijdens de analyse en de schok raakt niemand het slachtoffer aan.'}]},
+    {q:'De AED analyseert het hartritme. Wat doe je?', o:['Doorgaan met borstcompressies','Het slachtoffer niet aanraken','Het slachtoffer beademen','De elektroden even verplaatsen'], a:1, u:'Tijdens de analyse en de schok raakt niemand het slachtoffer aan.'},
+    {q:"Waar plaats je je handen bij borstcompressies bij een volwassene?", o:["In het midden van de borstkas", "Op de buik", "Op de linkerborst, naast het hart", "Op de hals"], a:0, u:"Op de onderste helft van het borstbeen, in het midden van de borstkas."},
+    {q:"Wanneer stop je met reanimeren?", o:["Na 2 minuten", "Als de ambulance het overneemt, het slachtoffer normaal ademt of je niet meer kunt", "Als de AED is aangesloten", "Zodra het slachtoffer bleek wordt"], a:1, u:"Je gaat door tot de professionals het overnemen, het slachtoffer weer normaal ademt of je uitgeput bent."},
+    {q:"Er is een AED in de buurt. Wat doe je?", o:["Wachten op de ambulance", "Zo snel mogelijk gebruiken", "Alleen gebruiken als iemand van het ziekenhuis komt", "Eerst 10 minuten reanimeren zonder AED"], a:1, u:"Hoe eerder de AED wordt gebruikt, hoe groter de overlevingskans."}]},
  { id:'verstikking', titel:'Verstikking', min:5,
    intro:'Een stukje eten of een voorwerp in de luchtweg kan de ademhaling blokkeren. Wat je doet hangt af van hoe ernstig het is.',
    punten:[
@@ -4894,7 +4913,10 @@ const EL_MODULES = [
     {q:'Een volwassene hoest krachtig na het verslikken. Wat doe je?', o:['5 buikstoten geven','Aanmoedigen om te blijven hoesten','Op de rug blijven slaan','Water laten drinken'], a:1, u:'Zolang het slachtoffer effectief hoest, laat je het hoesten.'},
     {q:'Wat is de eerste stap bij ernstige verstikking bij een volwassene?', o:['5 rugklappen','5 buikstoten','Beademen','Water geven'], a:0, u:'Begin met 5 rugklappen, daarna 5 buikstoten.'},
     {q:'Wat doe je bij een baby die zich ernstig verslikt?', o:['5 rugklappen en 5 buikstoten','5 rugklappen en 5 borststoten','Alleen op de rug kloppen','Het hoofd naar achteren buigen'], a:1, u:'Bij een baby geef je geen buikstoten, maar borststoten.'},
-    {q:'Het slachtoffer van verstikking wordt bewusteloos. Wat nu?', o:['Verder met buikstoten','Wachten tot de ambulance er is','112 bellen en beginnen met reanimeren','In de stabiele zijligging leggen'], a:2, u:'Bel 112 en start reanimatie.'}]},
+    {q:'Het slachtoffer van verstikking wordt bewusteloos. Wat nu?', o:['Verder met buikstoten','Wachten tot de ambulance er is','112 bellen en beginnen met reanimeren','In de stabiele zijligging leggen'], a:2, u:'Bel 112 en start reanimatie.'},
+    {q:"Waar geef je rugklappen?", o:["Tussen de schouderbladen", "Op de onderrug", "Op de borst", "Op het achterhoofd"], a:0, u:"Met de hand plat tussen de schouderbladen, terwijl het slachtoffer voorover buigt."},
+    {q:"Hoe geef je buikstoten?", o:["Vuist boven de navel, stevig naar je toe en omhoog trekken", "Met de vlakke hand op de buik drukken", "Op de borst drukken", "Tegen de rug duwen"], a:0, u:"Vuist boven de navel, andere hand eromheen en stevig naar je toe en omhoog."},
+    {q:"Iemand grijpt naar zijn keel en kan niet praten of hoesten. Wat is dit?", o:["Een lichte keelpijn", "Ernstige verstikking", "Gewone verkoudheid", "Hoofdpijn"], a:1, u:"Dit zijn de tekenen van ernstige verstikking. Handel direct."}]},
  { id:'bloeding', titel:'Wonden en bloedingen', min:6,
    intro:'Een zware bloeding kan snel levensbedreigend zijn. Bloed stelpen gaat voor bijna al het andere.',
    punten:[
@@ -4909,7 +4931,10 @@ const EL_MODULES = [
     {q:'Wat is het eerste wat je doet bij een zwaar bloedende wond?', o:['Een pleister plakken','Direct druk uitoefenen op de wond','De wond uitwassen met alcohol','Een zakdoek strak om de wond knopen zonder te drukken'], a:1, u:'Direct stevige druk op de wond om het bloeden te stoppen.'},
     {q:'Het drukverband wordt doorweekt met bloed. Wat doe je?', o:['Het weghalen en een nieuw verband aanleggen','Extra verband erbovenop leggen en blijven drukken','Het verband losser maken','Stoppen met drukken'], a:1, u:'Laat het eerste verband zitten en leg extra materiaal bovenop.'},
     {q:'Er zit een groot voorwerp in de wond. Wat doe je?', o:['Het voorwerp meteen verwijderen','Het voorwerp laten zitten en er verband omheen leggen','Het voorwerp wat bewegen','Het slachtoffer laten lopen'], a:1, u:'Een voorwerp verwijderen kan de bloeding juist erger maken.'},
-    {q:'Hoe behandel je een neusbloeding?', o:['Achterover leunen','Voorover leunen en de neus ongeveer 10 minuten dichtknijpen','Liggen met het hoofd naar achteren','Alleen een koude doek in de nek leggen'], a:1, u:'Voorover leunen, zodat bloed niet in de keel loopt, en de neusvleugels dichtknijpen.'}]},
+    {q:'Hoe behandel je een neusbloeding?', o:['Achterover leunen','Voorover leunen en de neus ongeveer 10 minuten dichtknijpen','Liggen met het hoofd naar achteren','Alleen een koude doek in de nek leggen'], a:1, u:'Voorover leunen, zodat bloed niet in de keel loopt, en de neusvleugels dichtknijpen.'},
+    {q:"Wat doe je naast druk uitoefenen bij een bloedend been?", o:["Het been laten hangen", "Het been hoog leggen en het slachtoffer laten liggen", "Het been laten bewegen", "Alcohol op de wond gieten"], a:1, u:"Hoog leggen en rust helpen om het bloeden te beperken."},
+    {q:"Hoe maak je een kleine schaafwond schoon?", o:["Spoelen met schoon kraanwater", "Er jodium opgieten", "Er boter op smeren", "Laten drogen aan de lucht zonder schoonmaken"], a:0, u:"Spoel met schoon water, dep droog en dek af."},
+    {q:"Welk teken wijst op shock door bloedverlies?", o:["Bleek, koud, zweterig en snelle ademhaling", "Rode wangen", "Veel energie", "Warme handen"], a:0, u:"Bleek, koud, klam en snelle ademhaling zijn tekenen van shock."}]},
  { id:'brandwond', titel:'Brandwonden', min:5,
    intro:'Brandwonden ontstaan door hitte, vuur, stoom, elektriciteit of chemische stoffen. Snel koelen beperkt de schade.',
    punten:[
@@ -4925,7 +4950,10 @@ const EL_MODULES = [
     {q:'Hoe lang koel je een brandwond met lauw stromend water?', o:['1 minuut','10 tot 20 minuten','Een uur','Niet koelen'], a:1, u:'10 tot 20 minuten met lauw water.'},
     {q:'Wat doe je met blaren op een brandwond?', o:['Doorprikken','Er zalf op smeren','Niet doorprikken','Er boter op doen'], a:2, u:'Blaren beschermen de wond en prik je niet door.'},
     {q:'Welk middel gebruik je om te koelen?', o:['IJs','IJskoud water','Lauw stromend water','Olie'], a:2, u:'Lauw stromend water, nooit ijs.'},
-    {q:'Bij welke brandwond is extra medische hulp nodig?', o:['Een kleine rode plek op de arm','Een brandwond in het gezicht','Een lichte zonverbranding op de rug','Geen van deze'], a:1, u:'Brandwonden in het gezicht, handen of geslachtsdelen, en bij kinderen, laat je altijd beoordelen.'}]},
+    {q:'Bij welke brandwond is extra medische hulp nodig?', o:['Een kleine rode plek op de arm','Een brandwond in het gezicht','Een lichte zonverbranding op de rug','Geen van deze'], a:1, u:'Brandwonden in het gezicht, handen of geslachtsdelen, en bij kinderen, laat je altijd beoordelen.'},
+    {q:"De kleding van iemand vat vlam. Wat doe je?", o:["Laten wegrennen", "Vlammen doven door het slachtoffer te laten rollen of met een deken te bedekken", "Er benzine op gooien", "Niets, het gaat vanzelf uit"], a:1, u:"Smoor de vlammen met een deken of laat het slachtoffer op de grond rollen."},
+    {q:"Hoe behandel je een brandwond door een chemische stof?", o:["Droog dep en laten zitten", "Kleding verwijderen en lang met water spoelen", "Zalf smeren", "Alleen afdekken"], a:1, u:"Bij chemische brandwonden spoel je lang en overvloedig."},
+    {q:"Waarmee dek je een brandwond af na het koelen?", o:["Pluizige watten", "Steriel niet-plakkend verband of schone huishoudfolie", "Plakband direct op de wond", "Niet afdekken"], a:1, u:"Losjes en niet-plakkend afdekken beschermt de wond."}]},
  { id:'botten', titel:'Botbreuken, verstuikingen en spierletsel', min:5,
    intro:'Bij letsel aan botten en gewrichten wil je pijn beperken, schade voorkomen en het lichaamsdeel rustig houden.',
    punten:[
@@ -4940,7 +4968,10 @@ const EL_MODULES = [
     {q:'Je vermoedt een gebroken onderarm. Wat doe je?', o:['De arm recht trekken','De arm ondersteunen en zo min mogelijk laten bewegen','De arm flink masseren','De arm laten bewegen om te testen'], a:1, u:'Immobiliseer en ondersteun, in de stand waarin je de arm aantreft.'},
     {q:'Wat doe je bij een open botbreuk?', o:['Het bot terugduwen','De wond losjes met steriel verband afdekken','Een strak drukverband op het bot','De wond uitspoelen met alcohol'], a:1, u:'Dek losjes af en druk niet op het uitstekende bot.'},
     {q:'Welke maatregelen horen bij een verstuikte enkel?', o:['Rust, koelen, comprimeren, hoog leggen','Meteen hardlopen','Warmte en masseren','Alleen afwachten'], a:0, u:'Rust, koelen, comprimeren en hoog leggen.'},
-    {q:'Wanneer verplaats je iemand met een vermoedelijke rug- of nekbreuk?', o:['Altijd direct','Alleen als er direct gevaar is','Nooit, ook niet bij gevaar','Alleen als hij er zelf om vraagt'], a:1, u:'Alleen bij direct gevaar; anders wacht je op de ambulance.'}]},
+    {q:'Wanneer verplaats je iemand met een vermoedelijke rug- of nekbreuk?', o:['Altijd direct','Alleen als er direct gevaar is','Nooit, ook niet bij gevaar','Alleen als hij er zelf om vraagt'], a:1, u:'Alleen bij direct gevaar; anders wacht je op de ambulance.'},
+    {q:"Waarmee ondersteun je een gewonde arm?", o:["Een mitella of driehoeksdoek", "Een strakke riem", "Een pen", "Niets, hij moet bewegen"], a:0, u:"Een mitella of driehoeksdoek ondersteunt de arm."},
+    {q:"Hoe koel je een letsel met een koud kompres?", o:["Het kompres direct op de huid zonder doek", "Het kompres met een doek ertussen", "Alleen met ijs in de hand", "Niet koelen"], a:1, u:"Doe er altijd een doek tussen, om de huid te beschermen."},
+    {q:"Welk teken wijst op een botbreuk?", o:["Pijn, zwelling en afwijkende stand", "Een lichte jeuk", "Een rood plekje", "Slaperigheid"], a:0, u:"Pijn, zwelling, een afwijkende stand of niet kunnen bewegen wijzen op een breuk."}]},
  { id:'onwel', titel:'Onwel worden, beroerte en hartinfarct', min:7,
    intro:'Plotseling onwel worden kan veel oorzaken hebben. Sommige zijn ernstig en vragen om direct handelen.',
    punten:[
@@ -4955,7 +4986,10 @@ const EL_MODULES = [
     {q:'Waar staat de F in FAST voor?', o:['Fiets','Face (gezicht)','Flauwvallen','Fysiek'], a:1, u:'Face: scheef gezicht. Verder Arm, Speech en Time.'},
     {q:'Iemand is bewusteloos maar ademt normaal. Wat doe je?', o:['Rechtop zetten','Stabiele zijligging en 112 bellen','Water geven','Alleen bij hem blijven zonder te bellen'], a:1, u:'Stabiele zijligging, 112 bellen en de ademhaling blijven controleren.'},
     {q:'Wat doe je bij een epileptische aanval?', o:['Het slachtoffer stevig vasthouden','Iets tussen de tanden stoppen','Gevaarlijke voorwerpen wegruimen en niets in de mond stoppen','Water in het gezicht gooien'], a:2, u:'Vasthouden of iets in de mond stoppen is gevaarlijk.'},
-    {q:'Een bleke, zweterige diabeet is verward maar kan nog slikken. Wat geef je?', o:['Niets','Snelle suikers, bijvoorbeeld druivensuiker of frisdrank met suiker','Een glas water','Een sandwich met kaas'], a:1, u:'Snelle suikers verhogen de bloedsuiker snel.'}]},
+    {q:'Een bleke, zweterige diabeet is verward maar kan nog slikken. Wat geef je?', o:['Niets','Snelle suikers, bijvoorbeeld druivensuiker of frisdrank met suiker','Een glas water','Een sandwich met kaas'], a:1, u:'Snelle suikers verhogen de bloedsuiker snel.'},
+    {q:"Waar staat de A in FAST voor?", o:["Alarm", "Arm", "Adem", "Aandacht"], a:1, u:"Arm: kan een arm niet optillen of zakt hij weg."},
+    {q:"Welk teken past bij een hartinfarct?", o:["Drukkende pijn op de borst", "Alleen een jeukende huid", "Een rode neus", "Een droge keel"], a:0, u:"Drukkende pijn op de borst, soms met uitstraling naar arm of kaak."},
+    {q:"Iemand valt flauw. Wat doe je met de benen?", o:["Ze laten hangen", "Ze omhoog houden", "Ze strak vastbinden", "Niets doen"], a:1, u:"Benen omhoog zorgt voor meer bloed naar het hoofd."}]},
  { id:'gif', titel:'Vergiftiging, allergie en oogletsel', min:5,
    intro:'Een stof die je binnenkrijgt, aanraakt of inademt kan snel schade doen. Ook een allergische reactie kan levensbedreigend zijn.',
    punten:[
@@ -4970,7 +5004,10 @@ const EL_MODULES = [
     {q:'Je kind heeft een schoonmaakmiddel gedronken. Wat doe je?', o:['Het laten braken','Verpakking pakken en 112 of de huisarts bellen voor advies','Veel melk laten drinken','Afwachten'], a:1, u:'Niet laten braken. Bel voor advies en bewaar de verpakking.'},
     {q:'Hoe lang spoel je een oog na contact met een chemische stof?', o:['5 seconden','Minimaal 15 minuten','Niet spoelen','Alleen als het pijn doet'], a:1, u:'Minimaal 15 minuten, met schoon water.'},
     {q:'Welk teken past bij een ernstige allergische reactie?', o:['Gezwollen tong en benauwdheid','Een lichte hoofdpijn','Een lichte rode plek','Slaperigheid'], a:0, u:'Zwelling van tong/gezicht en benauwdheid: direct 112.'},
-    {q:'Waar spuit je een adrenaline-pen in?', o:['In de buitenkant van het bovenbeen','In de buik','In de bil','In de arm onder de oksel'], a:0, u:'In de buitenzijde van het bovenbeen, zo nodig door de kleding heen.'}]},
+    {q:'Waar spuit je een adrenaline-pen in?', o:['In de buitenkant van het bovenbeen','In de buik','In de bil','In de arm onder de oksel'], a:0, u:'In de buitenzijde van het bovenbeen, zo nodig door de kleding heen.'},
+    {q:"Wat doe je NIET bij een vergiftiging?", o:["De verpakking bewaren", "Het slachtoffer laten braken", "Hulp inschakelen", "De hoeveelheid noteren"], a:1, u:"Niet laten braken, dat kan extra schade geven."},
+    {q:"Chemische stof op de huid. Wat doe je?", o:["Het laten opdrogen", "Kleding verwijderen en lang spoelen met water", "Er zalf op smeren", "De huid stevig schrobben"], a:1, u:"Besmette kleding uit en lang spoelen met lauw water."},
+    {q:"Waarom bewaar je de verpakking bij een vergiftiging?", o:["Als souvenir", "Zodat hulpverleners weten wat het was", "Om op te ruimen", "Het hoeft niet"], a:1, u:"De stof en hoeveelheid bepalen de behandeling."}]},
  { id:'kind', titel:'Eerste hulp bij kinderen en baby\'s', min:5,
    intro:'Kinderen zijn geen kleine volwassenen. Een aantal stappen verschilt, vooral bij reanimatie en verstikking.',
    punten:[
@@ -4986,10 +5023,14 @@ const EL_MODULES = [
     {q:'Waarmee begin je bij de reanimatie van een kind?', o:['30 borstcompressies','5 beademingen','Alleen de AED','1 beademing'], a:1, u:'Bij kinderen begin je met 5 beademingen, omdat zuurstofgebrek meestal de oorzaak is.'},
     {q:'Wat gebruik je bij een baby voor borstcompressies?', o:['Je elleboog','Twee vingers of twee duimen','Beide handen','Je knie'], a:1, u:'Bij een baby gebruik je twee vingers of twee duimen.'},
     {q:'Een baby verslikt zich ernstig. Wat doe je?', o:['5 rugklappen en 5 borststoten','5 buikstoten','Op de rug laten liggen en wachten','Water geven'], a:0, u:'Rugklappen en borststoten, geen buikstoten.'},
-    {q:'Een kind heeft hoge koorts. Wat doe je?', o:['Een koude douche geven','Met koud water afkoelen','Niet afkoelen met koud water en zo nodig de huisarts bellen','Warm aankleden'], a:2, u:'Koud water kan het kind onderkoelen of laten rillen.'}]}
+    {q:'Een kind heeft hoge koorts. Wat doe je?', o:['Een koude douche geven','Met koud water afkoelen','Niet afkoelen met koud water en zo nodig de huisarts bellen','Warm aankleden'], a:2, u:'Koud water kan het kind onderkoelen of laten rillen.'},
+    {q:"Hoeveel beademingen geef je als eerste bij een kind?", o:["0", "2", "5", "10"], a:2, u:"Bij kinderen begin je met 5 beademingen."},
+    {q:"Hoe diep druk je de borst van een kind in?", o:["Ongeveer een derde van de dikte van de borstkas", "De helft van de dikte", "Nauwelijks", "Zo diep mogelijk"], a:0, u:"Ongeveer een derde van de borstdikte."},
+    {q:"Er zijn geen kinderelektroden bij de AED. Wat doe je bij een kind?", o:["Geen AED gebruiken", "Volwassen elektroden gebruiken", "Wachten", "De AED omdraaien"], a:1, u:"Volwassen elektroden mogen, zo geplakt dat ze elkaar niet raken (voor en achter)."}]}
 ];
 const EL_KEY = 'skbEhboLeren';
 const EL_SLAAG = 0.8;
+const EL_EXAM_N = 50;
 let EL = { scherm:'overzicht', mod:null, vraag:0, antw:[], examen:null, opgeslagen:{done:{}, exam:null} };
 function elLaad(){ try{ const s = JSON.parse(localStorage.getItem(EL_KEY) || 'null'); if(s && s.done) EL.opgeslagen = s; }catch(e){} }
 function elBewaar(){ try{ localStorage.setItem(EL_KEY, JSON.stringify(EL.opgeslagen)); }catch(e){} }
@@ -5007,7 +5048,7 @@ function elRender(){
       const sc = EL.opgeslagen.done[m.id];
       return '<button type="button" class="el-mod' + (sc ? ' klaar' : '') + '" onclick="elStartLes(' + i + ')"><span class="el-nr">' + (sc ? '✓' : (i+1)) + '</span><span class="el-mt"><b>' + elEsc(m.titel) + '</b><small>' + m.min + ' min · ' + m.vragen.length + ' oefenvragen' + (sc ? ' · beste score ' + sc.best + '/' + m.vragen.length : '') + '</small></span><span class="el-go">›</span></button>';
     }).join('');
-    const n = EL_MODULES.length * 3, nodig = Math.ceil(n * EL_SLAAG);
+    const n = EL_EXAM_N, nodig = Math.ceil(n * EL_SLAAG);
     const examenKnop = '<div class="el-exam"><div><b>Eindtoets</b><small>' + n + ' vragen, minimaal ' + nodig + ' goed om te slagen. Bij elke poging krijg je een andere mix van vragen.</small></div><button type="button" class="btn btn-primary" onclick="elStartExamen()">' + (ex && ex.geslaagd ? 'Opnieuw doen' : 'Start eindtoets') + '</button></div>';
     el.innerHTML = voortgang + '<div class="el-lijst">' + lijst + '</div>' + examenKnop + (ex && ex.geslaagd ? elDiplomaBlok(ex) : '');
     return;
@@ -5040,7 +5081,28 @@ function elRender(){
 }
 function elDiplomaBlok(ex){
   const d = new Date(ex.datum).toLocaleDateString('nl-NL', {day:'numeric', month:'long', year:'numeric'});
-  return '<div class="el-diploma"><div class="el-dk">Eindtoets behaald</div><b>Theorie EHBO afgerond</b><p>Score ' + ex.score + ' van ' + ex.totaal + ' op ' + d + '. Voor je EHBO-pas volgt nog de praktijk: reanimeren, AED, verbinden en eerste hulp bij letsel, bij ons of op jullie locatie.</p><button type="button" class="btn btn-primary" onclick="elNaarAanvraag()">Vraag de praktijk aan</button></div>';
+  const kop = '<div class="el-dk">Eindtoets behaald</div><b>Theorie EHBO afgerond</b><p>Score ' + ex.score + ' van ' + ex.totaal + ' op ' + d + '.</p>';
+  if(ex.verstuurd) return '<div class="el-diploma">' + kop + '<p><b style="display:inline;font-size:inherit">Je gegevens zijn doorgegeven.</b> We nemen contact met je op over de praktijk en sturen je EHBO-pas naar het opgegeven adres.</p></div>';
+  const f = (id, l, t, ac) => '<div class="field"><label for="' + id + '">' + l + '</label><input id="' + id + '" type="' + (t||'text') + '" autocomplete="' + (ac||'off') + '"></div>';
+  return '<div class="el-diploma el-form">' + kop + '<p>Vul je gegevens in voor je EHBO-pas. Wij sturen de pas naar dit adres.</p>' +
+    '<div class="field-row">' + f('elVoor','Voornaam','text','given-name') + f('elAchter','Achternaam','text','family-name') + '</div>' +
+    '<div class="field-row">' + f('elGeb','Geboortedatum','date','bday') + f('elMail','E-mailadres','email','email') + '</div>' +
+    '<div class="field-row">' + f('elStraat','Straat en huisnummer','text','street-address') + f('elTel','Telefoon (optioneel)','tel','tel') + '</div>' +
+    '<div class="field-row">' + f('elPc','Postcode','text','postal-code') + f('elPlaats','Plaats','text','address-level2') + '</div>' +
+    '<button type="button" class="btn btn-primary btn-block" id="elSend" onclick="elVerstuur()">Gegevens versturen</button><div id="elMsg" role="status" style="margin-top:12px;font-size:14.5px;"></div></div>';
+}
+async function elVerstuur(){
+  const v = id => (document.getElementById(id).value || '').trim();
+  const m = document.getElementById('elMsg'), ex = EL.opgeslagen.exam;
+  if(!v('elVoor') || !v('elAchter') || !v('elGeb') || !v('elMail') || !v('elStraat') || !v('elPc') || !v('elPlaats')){ m.style.color = '#B00A17'; m.textContent = 'Vul alle verplichte velden in.'; return; }
+  const b = document.getElementById('elSend'); b.disabled = true; m.style.color = ''; m.textContent = 'Bezig met versturen…';
+  try{
+    const r = await fetch('/api/lead', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: v('elMail'), bron:'ehbo-theorie',
+      extra:{ voornaam:v('elVoor'), achternaam:v('elAchter'), geboortedatum:v('elGeb'), straat:v('elStraat'), postcode:v('elPc'), plaats:v('elPlaats'), tel:v('elTel'), score:ex.score, totaal:ex.totaal, behaald:ex.datum.slice(0,10) } }) });
+    const d = await r.json().catch(() => ({}));
+    if(!r.ok) throw new Error(d.error || 'Versturen mislukt.');
+    ex.verstuurd = true; elBewaar(); elRender();
+  }catch(e){ m.style.color = '#B00A17'; m.textContent = e.message; b.disabled = false; }
 }
 function elNaarAanvraag(){ goTo('ehbo'); setTimeout(() => { const a = document.getElementById('ehboAanvraag'); if(a) a.scrollIntoView({behavior:'smooth', block:'start'}); }, 80); }
 function elNaarOverzicht(){ EL.scherm = 'overzicht'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
@@ -5051,9 +5113,9 @@ function elMaakVraag(v){ // opties door elkaar, juiste index bijhouden
 }
 function elStartQuiz(){ EL.vragen = elShuffle(EL_MODULES[EL.mod].vragen).map(elMaakVraag); EL.vraag = 0; EL.antw = []; EL.scherm = 'quiz'; elRender(); window.scrollTo({top:0, behavior:'smooth'}); }
 function elStartExamen(){
-  const vragen = [];
-  EL_MODULES.forEach(m => elShuffle(m.vragen).slice(0, 3).forEach(v => vragen.push(elMaakVraag(v))));
-  EL.examen = { vragen: elShuffle(vragen) }; EL.vraag = 0; EL.antw = []; EL.scherm = 'examen'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
+  const alle = [];
+  EL_MODULES.forEach(m => m.vragen.forEach(v => alle.push(v)));
+  EL.examen = { vragen: elShuffle(alle).slice(0, EL_EXAM_N).map(elMaakVraag) }; EL.vraag = 0; EL.antw = []; EL.scherm = 'examen'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
 }
 function elKies(i){ EL.antw[EL.vraag] = i; elRender(); }
 function elVolgende(){
@@ -5069,10 +5131,10 @@ function elVolgende(){
       knoppen: '<button class="btn btn-outline" onclick="elStartLes(' + EL.mod + ')">Les opnieuw lezen</button>' + (volgend ? '<button class="btn btn-primary" onclick="elStartLes(' + (EL.mod+1) + ')">Volgend onderdeel →</button>' : '<button class="btn btn-primary" onclick="elNaarOverzicht()">Naar de eindtoets</button>') };
   } else {
     const nodig = Math.ceil(tot * EL_SLAAG), ok = goed >= nodig;
-    if(ok){ EL.opgeslagen.exam = { geslaagd:true, score:goed, totaal:tot, datum:new Date().toISOString() }; elBewaar(); }
+    if(ok){ EL.opgeslagen.exam = { geslaagd:true, score:goed, totaal:tot, datum:new Date().toISOString(), verstuurd: false }; elBewaar(); }
     EL.uitslag = { ok, titel: ok ? 'Geslaagd voor de eindtoets!' : 'Net niet gehaald', score: goed, totaal: tot,
-      tekst: ok ? 'Goed gedaan. Je theorie is klaar. Voor je EHBO-pas volgt nog de praktijk bij ons of op jullie locatie.' : 'Je had minimaal ' + nodig + ' goede antwoorden nodig. Loop de onderdelen nog eens door en probeer opnieuw; je kunt zo vaak herkansen als je wilt.',
-      knoppen: ok ? '<button class="btn btn-primary" onclick="elNaarAanvraag()">Vraag de praktijk aan</button><button class="btn btn-outline" onclick="elNaarOverzicht()">Naar overzicht</button>' : '<button class="btn btn-outline" onclick="elNaarOverzicht()">Naar de onderdelen</button><button class="btn btn-primary" onclick="elStartExamen()">Opnieuw proberen</button>' };
+      tekst: ok ? 'Goed gedaan. Je theorie is klaar. Vul hierna je gegevens in voor je EHBO-pas; de praktijk plannen we daarna met je in.' : 'Je had minimaal ' + nodig + ' goede antwoorden nodig. Loop de onderdelen nog eens door en probeer opnieuw; je kunt zo vaak herkansen als je wilt.',
+      knoppen: ok ? '<button class="btn btn-primary" onclick="elNaarOverzicht()">Gegevens voor je EHBO-pas invullen →</button>' : '<button class="btn btn-outline" onclick="elNaarOverzicht()">Naar de onderdelen</button><button class="btn btn-primary" onclick="elStartExamen()">Opnieuw proberen</button>' };
   }
   EL.scherm = 'uitslag'; elRender(); window.scrollTo({top:0, behavior:'smooth'});
 }
@@ -6683,6 +6745,7 @@ async function ehboLaad(){
     const d = await beheerApi('ehboList');
     EHBO.lijst = d.pasjes || []; EHBO.geladen = true;
     ehboRenderLijst();
+    ehboTheorieLaad();
   }catch(e){ ehboMsg('EHBO-pasjes laden mislukt: ' + e.message, true); }
 }
 function ehboRenderLijst(){
@@ -6702,6 +6765,7 @@ function ehboRenderLijst(){
     return '<div class="bh-row"><input type="checkbox" class="bh-chk" data-id="' + id + '" ' + (EHBO.gekozen.has(p.id) ? 'checked' : '') + ' onchange="ehboKies(this)">'
       + '<div class="bh-main"><b>' + beheerEsc(((p.first||'') + ' ' + (p.last||'')).trim()) + '</b>'
       + '<span>' + beheerEsc([p.kwal, 'geldig t/m ' + formatDateNL(p.validUntil), verlopen ? 'VERLOPEN' : '', p.email || 'geen e-mail'].filter(Boolean).join(' · ')) + '</span>'
+      + (p.straat ? '<span>Verzenden naar: ' + beheerEsc([p.straat, ((p.postcode||'') + ' ' + (p.plaats||'')).trim()].filter(Boolean).join(', ')) + '</span>' : '')
       + '<span class="bh-nr">' + beheerEsc(p.ehboNumber || '') + '</span></div>'
       + '<div class="bh-side"><span class="bh-tag ehbo-groen">EHBO</span>' + geprint
       + '<span class="bh-acts"><a href="/c/' + encodeURIComponent(p.verifyCode) + '?certificaat=1" target="_blank" rel="noopener">Certificaat</a>'
@@ -6729,14 +6793,47 @@ async function ehboAanmaken(){
   const btn = document.getElementById('ehBtn'); btn.disabled = true; ehboMsg('Bezig met aanmaken…');
   try{
     const d = await beheerApi('ehboAdd', { first:v('ehFirst'), last:v('ehLast'), birthdate:v('ehBirth'), kwal:v('ehKwal'),
-      jaren:+v('ehJaren'), passDate: v('ehDate') || null, email:v('ehEmail'), sendMail: document.getElementById('ehMail').checked });
+      jaren:+v('ehJaren'), passDate: v('ehDate') || null, email:v('ehEmail'), sendMail: document.getElementById('ehMail').checked,
+      straat:v('ehStraat'), postcode:v('ehPc'), plaats:v('ehPlaats'), tel:v('ehTel'), theorieId: EHBO.theorieId || null });
     EHBO.lijst.unshift(d.pas); EHBO.gekozen.add(d.pas.id);
     document.getElementById('ehFilter').value = 'todo';
-    ['ehFirst','ehLast','ehBirth','ehEmail'].forEach(id => { document.getElementById(id).value = ''; });
+    ['ehFirst','ehLast','ehBirth','ehEmail','ehStraat','ehPc','ehPlaats','ehTel'].forEach(id => { document.getElementById(id).value = ''; });
+    if(EHBO.theorieId){ const t = (EHBO.theorie||[]).find(x => x.id === EHBO.theorieId); if(t) t.pasId = d.pas.id; EHBO.theorieId = null; ehboTheorieRender(); }
     ehboVoorbeeld(); ehboRenderLijst();
     ehboMsg('✓ EHBO-pas aangemaakt voor ' + d.pas.first + ' ' + d.pas.last + ' (' + d.pas.ehboNumber + '). Het staat geselecteerd in de lijst hieronder. ' + (d.mailSent ? 'Certificaat gemaild.' : (d.pas.email ? 'Certificaat niet gemaild: ' + (d.mailReason||'') : 'Geen e-mailadres: certificaat niet gemaild.')));
   }catch(e){ ehboMsg(e.message, true); }
   finally{ btn.disabled = false; }
+}
+async function ehboTheorieLaad(){
+  try{ const d = await beheerApi('ehboTheorieList'); EHBO.theorie = d.lijst || []; ehboTheorieRender(); }
+  catch(e){ ehboMsg('Theorielijst laden mislukt: ' + e.message, true); }
+}
+function ehboTheorieRender(){
+  const L = EHBO.theorie || [], el = document.getElementById('ehTheorie'); if(!el) return;
+  const todo = L.filter(t => !t.pasId).length;
+  document.getElementById('ehThCount').textContent = todo ? todo : '';
+  el.innerHTML = L.length ? L.map(t => {
+    const id = beheerEsc(t.id);
+    return '<div class="bh-row"><div class="bh-main"><b>' + beheerEsc(t.first + ' ' + t.last) + '</b>'
+      + '<span>' + beheerEsc([t.email, t.tel, 'score ' + t.score + '/' + t.totaal, 'behaald ' + formatDateNL(t.behaald)].filter(Boolean).join(' · ')) + '</span>'
+      + '<span>Adres: ' + beheerEsc(t.straat + ', ' + t.postcode + ' ' + t.plaats) + '</span></div>'
+      + '<div class="bh-side">' + (t.pasId ? '<span class="bh-tag ok">Pas aangemaakt</span>' : '<span class="bh-tag todo">Pas maken</span>')
+      + '<span class="bh-acts">' + (t.pasId ? '' : '<button type="button" onclick="ehboTheorieNaarForm(\'' + id + '\')">Pas aanmaken</button>') + '<button type="button" onclick="ehboTheorieWeg(\'' + id + '\')">Verwijderen</button></span></div></div>';
+  }).join('') : '<p class="bh-leeg">Nog niemand heeft de eindtoets gehaald.</p>';
+}
+function ehboTheorieNaarForm(id){
+  const t = (EHBO.theorie || []).find(x => x.id === id); if(!t) return;
+  const z = (f, v) => { document.getElementById(f).value = v || ''; };
+  z('ehFirst', t.first); z('ehLast', t.last); z('ehBirth', t.birthdate); z('ehEmail', t.email); z('ehStraat', t.straat); z('ehPc', t.postcode); z('ehPlaats', t.plaats); z('ehTel', t.tel);
+  EHBO.theorieId = id; ehboVoorbeeld();
+  ehboMsg('Gegevens van ' + t.first + ' ' + t.last + ' ingevuld. Controleer de datum en kwalificatie en klik op "EHBO-pas aanmaken".');
+  document.getElementById('ehFirst').scrollIntoView({behavior:'smooth', block:'center'});
+}
+async function ehboTheorieWeg(id){
+  const t = (EHBO.theorie || []).find(x => x.id === id); if(!t) return;
+  if(!confirm('Gegevens van ' + t.first + ' ' + t.last + ' verwijderen uit deze lijst?')) return;
+  try{ await beheerApi('ehboTheorieDelete', { id }); EHBO.theorie = EHBO.theorie.filter(x => x.id !== id); ehboTheorieRender(); }
+  catch(e){ ehboMsg(e.message, true); }
 }
 async function ehboMailCert(id, el){
   const p = EHBO.lijst.find(x => x.id === id); if(!p) return;

@@ -234,6 +234,7 @@ export default async function handler(req, res) {
       const record = {
         id, first, last, birthdate, kwal, jaren,
         passDate: dag, validUntil: eind.toISOString().slice(0, 10),
+        straat: clean(body.straat, 80) || null, postcode: clean(body.postcode, 10).toUpperCase() || null, plaats: clean(body.plaats, 60) || null, tel: clean(body.tel, 30) || null,
         email: isValidEmail(normalizeEmail(body.email)) ? normalizeEmail(body.email) : null,
         ehboNumber: null, verifyCode: null, pasPrintedAt: null, certMailAt: null,
         createdAt: new Date().toISOString(), createdBy: 'admin',
@@ -246,7 +247,22 @@ export default async function handler(req, res) {
         catch (e) { console.error('EHBO-certificaatmail mislukt:', e); mail = { sent: false, reason: 'Versturen mislukt.' }; }
       }
       await kv.set(`ehbo:${id}`, record, { ex: EHBO_TTL_SECONDS });
+      const tid = String(body.theorieId || '').slice(0, 40);
+      if (tid) { const t = await kv.get(`ehbotheorie:${tid}`); if (t) await kv.update(`ehbotheorie:${tid}`, { ...t, pasId: id }); }
       return res.status(200).json({ ok: true, pas: record, mailSent: !!mail.sent, mailReason: mail.reason || null });
+    }
+
+    if (body.action === 'ehboTheorieList') {
+      const rows = await kv.scan('ehbotheorie:', 2000);
+      const lijst = rows.filter((r) => r.value && typeof r.value === 'object').map((r) => r.value)
+        .sort((a, b) => String(b.at || '').localeCompare(String(a.at || '')));
+      return res.status(200).json({ ok: true, lijst });
+    }
+    if (body.action === 'ehboTheorieDelete') {
+      const id = String(body.id || '').slice(0, 40);
+      if (!id || !(await kv.get(`ehbotheorie:${id}`))) return res.status(404).json({ error: 'Niet gevonden.' });
+      await kv.del(`ehbotheorie:${id}`);
+      return res.status(200).json({ ok: true });
     }
 
     if (body.action === 'ehboSendCert' || body.action === 'ehboUpdateEmail') {
