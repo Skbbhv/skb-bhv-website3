@@ -4039,7 +4039,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
           <h3>BHV + EHBO</h3>
           <p class="sub">Bedrijfshulpverlener én EHBO'er in één traject</p>
           <div class="price-row"><span class="amount">€249</span><span class="period">,- p.p. excl. btw</span></div>
-          <div class="price-note">Eenmalig · pasjes optioneel +€12,50 per pas</div>
+          <div class="price-note">Eenmalig · pasje optioneel +€12,50 per persoon</div>
           <ul class="price-list">
             <li>Het volledige BHV-pakket (theorie + praktijk)</li>
             <li>Plus de EHBO-training en EHBO-pas</li>
@@ -4049,7 +4049,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
           <button class="btn btn-primary btn-block" onclick="ehboAanvKies('ehbobhv')">Vraag BHV + EHBO aan</button>
         </div>
       </div>
-      <p class="price-source" style="text-align:center;">Alle prijzen zijn per persoon, exclusief 21% btw. Op locatie mogelijk: daar komt eenmalig €350 excl. btw bij. Een pas (BHV of EHBO) kost €12,50 excl. btw. Bij het BHV- en het EHBO-examen heb je 1 herkansing.</p>
+      <p class="price-source" style="text-align:center;">Alle prijzen zijn per persoon, exclusief 21% btw. Op locatie mogelijk: daar komt eenmalig €350 excl. btw bij. Een pasje (BHV of EHBO) kost €12,50 per persoon, excl. btw. Bij het BHV- en het EHBO-examen heb je 1 herkansing.</p>
     </section>
     <section style="padding-bottom:70px;">
       <div class="checkout-wrap" style="grid-template-columns:1.1fr 0.8fr;">
@@ -4079,7 +4079,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
           <div class="field"><label for="eaOpm">Opmerking (optioneel)</label>
             <textarea id="eaOpm" rows="3" maxlength="190" style="width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:8px;font-size:14.5px;font-family:'Inter';background:#fff;"></textarea>
           </div>
-          <label style="display:flex;gap:8px;align-items:center;font-size:14.5px;margin:0 0 12px;"><input type="checkbox" id="eaPas" style="width:auto;margin:0" onchange="ehboAanvTotaal()"> <span id="eaPasTxt">EHBO-pas erbij (€12,50 per pas, excl. btw)</span></label>
+          <label style="display:flex;gap:8px;align-items:center;font-size:14.5px;margin:0 0 12px;"><input type="checkbox" id="eaPas" style="width:auto;margin:0" onchange="ehboAanvTotaal()"> <span id="eaPasTxt">EHBO-pas erbij (€12,50 per pasje per persoon, excl. btw)</span></label>
           <p id="eaTotaal" style="font-size:14.5px;margin:4px 0 16px;color:var(--ink);"></p>
           <button class="btn btn-primary btn-block" id="eaBtn" onclick="ehboAanvVerstuur()">Aanvraag versturen →</button>
           <div id="eaMsg" role="status" style="margin-top:14px;font-size:14.5px;line-height:1.55;"></div>
@@ -4088,7 +4088,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
           <h2 style="font-size:16px;">Goed om te weten</h2>
           <ul style="font-size:13.5px;color:var(--ink-soft);line-height:1.8;margin:14px 0 0;padding-left:18px;">
             <li>Prijzen zijn per persoon, excl. btw.</li>
-            <li>Een EHBO-pas met QR-code is optioneel: €12,50 per pas, excl. btw.</li>
+            <li>Een EHBO-pas met QR-code is optioneel: €12,50 per pasje per persoon, excl. btw.</li>
             <li>Je mag het examen 1 keer herhalen (BHV en EHBO).</li>
             <li>Op locatie mogelijk voor teams: €350 excl. btw extra.</li>
             <li>Vragen? <a href="mailto:info@skbbhv.nl">info@skbbhv.nl</a></li>
@@ -5545,7 +5545,7 @@ function ehboAanvBereken(){
 }
 function ehboAanvTotaal(){
   const r = ehboAanvBereken(), f = x => x.toLocaleString('nl-NL', {minimumFractionDigits:2, maximumFractionDigits:2});
-  document.getElementById('eaPasTxt').textContent = document.getElementById('eaPakket').value === 'ehbobhv' ? 'BHV-pas en EHBO-pas erbij (2 × €12,50 per persoon, excl. btw)' : 'EHBO-pas erbij (€12,50 per pas, excl. btw)';
+  document.getElementById('eaPasTxt').textContent = document.getElementById('eaPakket').value === 'ehbobhv' ? 'BHV-pas en EHBO-pas erbij (2 × €12,50 per persoon, excl. btw)' : 'EHBO-pas erbij (€12,50 per pasje per persoon, excl. btw)';
   const delen = [r.k.naam + ' × ' + r.n + ': €' + f(r.k.prijs * r.n)];
   if(r.pas) delen.push('pasjes: €' + f(r.pas));
   if(r.loc) delen.push('op locatie: €' + f(r.loc));
