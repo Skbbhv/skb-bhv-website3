@@ -4068,7 +4068,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
       <div class="checkout-wrap" style="grid-template-columns:1.1fr 0.8fr;">
         <div class="panel" id="ehboAanvraag">
           <h2 style="font-size:22px;margin-bottom:6px;">Aanvraag EHBO</h2>
-          <p style="font-size:14px;color:var(--ink-soft);margin:0 0 18px;line-height:1.55;">Vul je gegevens in. Wij nemen binnen één werkdag contact met je op om een datum in te plannen. Betalen doe je pas na afspraak.</p>
+          <p style="font-size:14px;color:var(--ink-soft);margin:0 0 18px;line-height:1.55;">Vul je gegevens in. Wij nemen binnen één werkdag contact met je op om een datum in te plannen. Betalen doe je pas na afspraak, via iDEAL.</p>
           <div class="field-row">
             <div class="field"><label for="eaNaam">Naam</label><input id="eaNaam" type="text" autocomplete="name"></div>
             <div class="field"><label for="eaEmail">E-mailadres</label><input id="eaEmail" type="email" autocomplete="email" placeholder="jij@voorbeeld.nl"></div>
@@ -4097,13 +4097,12 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
           <label style="display:flex;gap:8px;align-items:center;font-size:14.5px;margin:0 0 12px;"><input type="checkbox" id="eaPas" style="width:auto;margin:0" onchange="ehboAanvTotaal()"> <span id="eaPasTxt">EHBO-pas erbij (€12,50 per pasje per persoon, excl. btw)</span></label>
           <p id="eaTotaal" style="font-size:14.5px;margin:4px 0 16px;color:var(--ink);"></p>
           <button class="btn btn-primary btn-block" id="eaBtn" onclick="ehboAanvVerstuur()">Aanvraag versturen →</button>
-          <button class="btn btn-outline btn-block" id="eaBetaal" style="margin-top:10px;" onclick="ehboBetaal()">Direct online betalen (iDEAL / kaart)</button>
           <div id="eaMsg" role="status" style="margin-top:14px;font-size:14.5px;line-height:1.55;"></div>
         </div>
         <div class="panel">
           <h2 style="font-size:16px;">Goed om te weten</h2>
           <ul style="font-size:13.5px;color:var(--ink-soft);line-height:1.8;margin:14px 0 0;padding-left:18px;">
-            <li>Prijzen zijn per persoon, excl. btw.</li>
+            <li>Prijzen zijn per persoon, excl. btw. Betalen via iDEAL na afspraak.</li>
             <li>Een EHBO-pas met QR-code is optioneel: €12,50 per pasje per persoon, excl. btw.</li>
             <li>Je mag het examen 1 keer herhalen (BHV en EHBO).</li>
             <li>Op locatie mogelijk voor teams: €350 excl. btw extra.</li>
@@ -5585,25 +5584,7 @@ function ehboAanvTotaal(){
   const delen = [r.k.naam + ' × ' + r.n + ': €' + f(r.k.prijs * r.n)];
   if(r.pas) delen.push('pasjes: €' + f(r.pas));
   if(r.loc) delen.push('op locatie: €' + f(r.loc));
-  document.getElementById('eaBetaal').style.display = document.getElementById('eaPakket').value === 'ehbo' ? '' : 'none';
   document.getElementById('eaTotaal').innerHTML = delen.join(' + ') + '<br>Totaal: <b>€' + f(r.excl * 1.21) + '</b> incl. btw (€' + f(r.excl) + ' excl. btw)';
-}
-async function ehboBetaal(){
-  const v = id => document.getElementById(id).value.trim();
-  const msg = document.getElementById('eaMsg'), btn = document.getElementById('eaBetaal');
-  msg.style.color = '#B3261E';
-  if(!v('eaNaam') || !v('eaEmail') || !v('eaTel')){ msg.textContent = 'Vul je naam, e-mailadres en telefoonnummer in.'; return; }
-  const bg = ehboAanvBereken(), dl = v('eaNaam').split(/\s+/);
-  btn.disabled = true; msg.style.color = ''; msg.textContent = 'Je gaat naar de betaalpagina…';
-  try{
-    const r = await fetch('/api/create-checkout-session', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({
-      pkg:'ehbo', qty:bg.n, withPasje: document.getElementById('eaPas').checked, onLocation: v('eaLocatie') === 'op locatie',
-      buyer:{ first: dl[0], last: dl.slice(1).join(' ') || '-', email: v('eaEmail'), company: v('eaBedrijf'), tel: v('eaTel'),
-        namen: document.getElementById('eaNamen').value.split('\n').map(x => x.trim()).filter(Boolean).join(' | ') } }) });
-    const j = await r.json().catch(() => ({}));
-    if(!r.ok || !j.url) throw new Error(j.error || 'Betalen starten mislukt. Probeer de aanvraag.');
-    window.location.href = j.url;
-  }catch(e){ msg.style.color = '#B3261E'; msg.textContent = e.message; btn.disabled = false; }
 }
 async function ehboAanvVerstuur(){
   const v = id => document.getElementById(id).value.trim();
@@ -7498,7 +7479,6 @@ async function dismissCookieNotice(){
   const go = params.get('go');
   if(go && ['pricing','why','faq','contact','about','login','ehbo','ehbo-leren'].includes(go)){
     goTo(go);
-    if(params.get('betaald')) setTimeout(() => { const m = document.getElementById('eaMsg'); if(m){ m.style.color = '#0A7A3A'; m.textContent = 'Bedankt voor je betaling! Je ontvangt een factuur per e-mail en we nemen binnen één werkdag contact op om een datum in te plannen.'; m.scrollIntoView({behavior:'smooth', block:'center'}); } }, 200);
     return;
   }
 

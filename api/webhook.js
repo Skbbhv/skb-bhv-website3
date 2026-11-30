@@ -32,7 +32,6 @@ const PACKAGES = {
   basis: { name: 'BHV Basisexamen' },
   herhaling: { name: 'BHV Herhaling' },
   combi: { name: 'BHV Theorie + Praktijk' },
-  ehbo: { name: 'EHBO-cursus' },
 };
 
 // Belangrijk: de raw request body is nodig om de Stripe-handtekening te verifiëren,
@@ -68,7 +67,7 @@ function invoiceHtml(session) {
   const shipHtml = addr ? `<br><b>Verzendadres pasjes:</b> ${escapeHtml([ship.name, addr.line1, addr.line2, `${addr.postal_code || ''} ${addr.city || ''}`.trim(), addr.country].filter(Boolean).join(', '))}` : '';
   const rows = [];
   rows.push(`<tr><td style="padding:8px 0;">${escapeHtml(pkg.name)}</td><td style="padding:8px 0;text-align:right;">× ${qty}</td></tr>`);
-  if (withPasje) rows.push(`<tr><td style="padding:8px 0;">${meta.kind === 'ehbo' ? 'EHBO-pasje' : 'BHV-pasje'}</td><td style="padding:8px 0;text-align:right;">× ${qty}</td></tr>`);
+  if (withPasje) rows.push(`<tr><td style="padding:8px 0;">BHV-pasje</td><td style="padding:8px 0;text-align:right;">× ${qty}</td></tr>`);
   if (onLocation) rows.push(`<tr><td style="padding:8px 0;">Locatietoeslag (praktijkdag op locatie)</td><td style="padding:8px 0;text-align:right;">× 1</td></tr>`);
 
   return `
@@ -189,20 +188,6 @@ async function processEvent(event) {
       const invoiceOnce = await kv.set(`invoice-sent:${session.id}`, 1, { nx: true, ex: 60 * 60 * 24 * 365 })
         .catch(() => 'OK'); // zonder database liever een factuur te veel dan geen
       if (invoiceOnce) await sendInvoiceEmail(session);
-      if (session.metadata?.kind === 'ehbo') {
-        // EHBO-bestelling: geen klantaccount/BHV-examen, wel een melding met de gegevens voor het beheer.
-        try {
-          const m = session.metadata;
-          const ship = session.shipping_details || (session.collected_information && session.collected_information.shipping_details);
-          const adres = ship && ship.address ? [ship.name, ship.address.line1, ship.address.line2, `${ship.address.postal_code || ''} ${ship.address.city || ''}`.trim()].filter(Boolean).join(', ') : '';
-          await kv.set(`ehboaanvraag:betaald-${session.id.slice(-12)}`, { id: `betaald-${session.id.slice(-12)}`, email: m.buyerEmail, naam: `${m.buyerFirst} ${m.buyerLast}`.trim(), bedrijf: m.buyerCompany, tel: m.buyerTel,
-            pakket: 'EHBO (betaald via Stripe)', aantal: Number(m.qty) || 1, waar: m.onLocation === 'true' ? 'op locatie' : 'bij ons', opm: adres ? 'Verzendadres pasjes: ' + adres : '',
-            deelnemers: String(m.namen || '').split('|').map((x) => x.trim()).filter(Boolean), at: new Date().toISOString(), afgehandeld: false }, { ex: 60 * 60 * 24 * 365 * 2 });
-          if (resend) await resend.emails.send({ from: FROM_EMAIL, to: NOTIFY_EMAIL, replyTo: m.buyerEmail, subject: `EHBO betaald: ${m.qty} × (${m.buyerFirst} ${m.buyerLast})`,
-            html: `<p><b>Betaalde EHBO-bestelling</b></p><p>${escapeHtml(m.buyerFirst)} ${escapeHtml(m.buyerLast)}${m.buyerCompany ? ' — ' + escapeHtml(m.buyerCompany) : ''}<br>${escapeHtml(m.buyerEmail)} ${escapeHtml(m.buyerTel || '')}<br>Aantal: ${escapeHtml(m.qty)} · ${m.withPasje === 'true' ? 'met pasjes' : 'zonder pasjes'} · ${m.onLocation === 'true' ? 'op locatie' : 'bij ons'}<br>Verzendadres: ${escapeHtml(adres || '-')}<br>Deelnemers: ${escapeHtml(m.namen || '-')}<br>Totaal: ${formatEuro(session.amount_total)} incl. btw</p><p>Staat bij Aanvragen in het beheer (EHBO-pasjes).</p>` });
-        } catch (err) { console.error('EHBO-bestelling verwerken mislukt:', err); }
-        break;
-      }
       // Maakt het klantaccount aan (en mailt de inloggegevens), ook als de klant
       // na het betalen niet meer terugkomt op de website.
       try {
