@@ -29,6 +29,28 @@ export default async function handler(req, res) {
   try {
     const { pkg, qty, withPasje, onLocation, buyer, locationRequest } = req.body || {};
 
+    // ---- EHBO-cursus (los EHBO): aparte regels, prijzen excl. btw ----
+    if (pkg === 'ehbo') {
+      if (!buyer || !buyer.email || !buyer.first || !buyer.last) return res.status(400).json({ error: 'Bestellersgegevens ontbreken.' });
+      const quantity = Math.min(200, Math.max(1, parseInt(qty, 10) || 1));
+      const euro = (x) => Math.round(x * 100);
+      const regels = [{ price_data: { currency: 'eur', product_data: { name: 'EHBO-cursus' }, unit_amount: euro(99) }, quantity }];
+      if (withPasje) regels.push({ price_data: { currency: 'eur', product_data: { name: 'EHBO-pasje' }, unit_amount: euro(12.5) }, quantity });
+      if (onLocation) regels.push({ price_data: { currency: 'eur', product_data: { name: 'Locatietoeslag (op locatie)' }, unit_amount: euro(350) }, quantity: 1 });
+      const sub = regels.reduce((t, li) => t + li.price_data.unit_amount * li.quantity, 0);
+      regels.push({ price_data: { currency: 'eur', product_data: { name: 'Btw (21%)' }, unit_amount: Math.round(sub * 0.21) }, quantity: 1 });
+      const siteUrl = process.env.SITE_URL || `${req.headers.origin || ''}`;
+      const sessie = await stripe.checkout.sessions.create({
+        mode: 'payment', payment_method_types: ['ideal', 'card', 'bancontact'], customer_email: buyer.email, line_items: regels,
+        success_url: `${siteUrl}/?go=ehbo&betaald=1`, cancel_url: `${siteUrl}/?go=ehbo`,
+        metadata: { kind: 'ehbo', pkg: 'ehbo', qty: String(quantity), withPasje: String(!!withPasje), onLocation: String(!!onLocation),
+          buyerFirst: String(buyer.first).slice(0, 80), buyerLast: String(buyer.last).slice(0, 80), buyerEmail: buyer.email, buyerCompany: String(buyer.company || '').slice(0, 120),
+          buyerTel: String(buyer.tel || '').slice(0, 30), namen: String(buyer.namen || '').slice(0, 480) },
+        ...(withPasje ? { shipping_address_collection: { allowed_countries: ['NL', 'BE'] } } : {}),
+      });
+      return res.status(200).json({ url: sessie.url });
+    }
+
     const packageInfo = PACKAGES[pkg];
     if (!packageInfo) {
       return res.status(400).json({ error: 'Onbekend pakket.' });
