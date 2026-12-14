@@ -85,6 +85,7 @@ function toon(r){
     u.innerHTML='<div class="result nee"><div class="stat"><div class="ico">'+ICO.nee+'</div><div><b>Niet gevonden</b><small>Dit certificaat staat niet in ons register. Het kan vervalst zijn, of de gegevens zijn verkeerd ingevoerd.</small></div></div></div>';
     return;
   }
+  if(r.revoked){toonIngetrokken(r);return;}
   if(r.ehbo){toonEhbo(r);return;}
   var cls=r.valid?'ok':'verl';
   var titel=r.valid?'Echt &amp; geldig':'Echt, maar verlopen';
@@ -99,6 +100,20 @@ function toon(r){
    '<div class="row"><span>Certificaatnummer</span><b>'+esc(r.certNumber)+'</b></div>'+
    (r.pasNumber?'<div class="row"><span>Pasnummer</span><b>'+esc(r.pasNumber)+'</b></div>':'')+
    '</div></div><p class="tip">Vergelijk de naam en het geboortejaar met een identiteitsbewijs van de houder.</p>';
+  document.getElementById('handmatig').style.display='none';
+}
+function toonIngetrokken(r){
+  var u=document.getElementById('uitkomst');
+  var wat=r.ehbo?'Deze EHBO-pas':'Dit BHV-certificaat';
+  u.innerHTML='<div class="result nee"><div class="stat"><div class="ico">'+ICO.nee+'</div><div><b>Ingetrokken &mdash; niet geldig</b><small>'+wat+' is door SKB BHV uitgegeven, maar is ingetrokken'+(r.revokedAt?' op '+esc(datum(r.revokedAt)):'')+'. De houder mag hier niet meer op worden ingezet.</small></div></div>'+
+   '<div class="rows">'+
+   '<div class="row naam"><span>Naam</span><b>'+esc(r.name)+'</b></div>'+
+   (r.birthYear?'<div class="row"><span>Geboortejaar</span><b>'+esc(r.birthYear)+'</b></div>':'')+
+   (r.ehbo?'<div class="row"><span>Kwalificatie</span><b>'+esc(r.kwalificatie)+'</b></div>':'<div class="row"><span>Opleiding</span><b>BHV '+esc(r.onderdelen)+'</b></div>')+
+   '<div class="row"><span>Status</span><b style="color:#FF6B76">Ingetrokken</b></div>'+
+   (r.certNumber?'<div class="row"><span>Certificaatnummer</span><b>'+esc(r.certNumber)+'</b></div>':'')+
+   (r.pasNumber?'<div class="row"><span>Pasnummer</span><b>'+esc(r.pasNumber)+'</b></div>':'')+
+   '</div></div><p class="tip">Vragen hierover? Neem contact op met SKB BHV via info@oibase.nl.</p>';
   document.getElementById('handmatig').style.display='none';
 }
 function toonEhbo(r){

@@ -20,7 +20,9 @@ function antwoord(r) {
   const until = new Date(pass); until.setFullYear(until.getFullYear() + 1);
   return {
     found: true,
-    valid: Date.now() <= until.getTime(),
+    valid: !r.revokedAt && Date.now() <= until.getTime(),
+    revoked: !!r.revokedAt,
+    revokedAt: r.revokedAt || null,
     name: `${r.first || ''} ${r.last || ''}`.trim(),
     birthYear: r.birthdate ? String(r.birthdate).slice(0, 4) : null,
     certNumber: r.certNumber || null,
@@ -39,7 +41,9 @@ function ehboAntwoord(r) {
   return {
     found: true,
     ehbo: true,
-    valid: Date.now() <= until.getTime(),
+    valid: !r.revokedAt && Date.now() <= until.getTime(),
+    revoked: !!r.revokedAt,
+    revokedAt: r.revokedAt || null,
     name: `${r.first || ''} ${r.last || ''}`.trim(),
     birthYear: r.birthdate ? String(r.birthdate).slice(0, 4) : null,
     pasNumber: r.ehboNumber || null,

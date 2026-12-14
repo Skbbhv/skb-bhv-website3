@@ -17,7 +17,7 @@ const RESET_TTL = 30 * 60;
 const EHBO_KWALIFICATIES = ['EHBO', 'EHBO + AED', 'Kinder-EHBO', 'EHBO-herhaling'];
 
 const P_FIELDS = ['token', 'first', 'last', 'birthdate', 'pkg', 'status', 'correct', 'total', 'pct', 'certNumber',
-  'pasNumber', 'passDate', 'withPasje', 'theorie', 'praktijk', 'verifyCode', 'onLocation', 'buyerEmail', 'orderId', 'createdAt', 'createdBy', 'attempts', 'pasPrintedAt'];
+  'pasNumber', 'passDate', 'withPasje', 'theorie', 'praktijk', 'verifyCode', 'onLocation', 'buyerEmail', 'orderId', 'createdAt', 'createdBy', 'attempts', 'pasPrintedAt', 'revokedAt', 'revokeReason'];
 
 function pick(obj, fields) {
   const out = {};
@@ -291,7 +291,10 @@ export default async function handler(req, res) {
         rec.email = e || null;
       }
       let mail = null;
-      if (body.action === 'ehboSendCert' || body.resend) {
+      if ((body.action === 'ehboSendCert' || body.resend) && rec.revokedAt) {
+        if (body.action === 'ehboSendCert') return res.status(409).json({ error: 'Deze EHBO-pas is ingetrokken en wordt niet meer gemaild.' });
+        mail = { sent: false, reason: 'pas is ingetrokken' };
+      } else if (body.action === 'ehboSendCert' || body.resend) {
         try { mail = await sendEhboCertificateMail(rec); if (mail.sent) rec.certMailAt = new Date().toISOString(); }
         catch (e) { console.error('EHBO-certificaatmail mislukt:', e); mail = { sent: false, reason: 'Versturen mislukt.' }; }
       }
@@ -309,7 +312,8 @@ export default async function handler(req, res) {
       if (rec.email) rec.email = e;
       await kv.update(`participant:${token}`, rec);
       let mail = null;
-      if (body.resend && rec.status === 'passed' && rec.certNumber) {
+      if (body.resend && rec.revokedAt) mail = { sent: false, reason: 'certificaat is ingetrokken' };
+      else if (body.resend && rec.status === 'passed' && rec.certNumber) {
         try { mail = await sendCertificateMail(rec, token); } catch (err) { console.error(err); mail = { sent: false, reason: 'Versturen mislukt.' }; }
       }
       return res.status(200).json({ ok: true, email: e, mailSent: mail ? !!mail.sent : null, mailReason: mail ? (mail.reason || null) : null });
@@ -337,10 +341,30 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
 
+    // BHV-certificaat/-pas of EHBO-pas intrekken (of het intrekken ongedaan maken).
+    // Ingetrokken = de QR-check en het register tonen 'ingetrokken', niet meer geldig.
+    if (body.action === 'revokePas') {
+      const soort = body.soort === 'ehbo' ? 'ehbo' : 'bhv';
+      const id = String(body.id || '').slice(0, 40);
+      const key = soort === 'ehbo' ? `ehbo:${id}` : `participant:${id}`;
+      const rec = id ? await kv.get(key) : null;
+      if (!rec) return res.status(404).json({ error: soort === 'ehbo' ? 'EHBO-pas niet gevonden.' : 'Deelnemer niet gevonden.' });
+      if (soort === 'bhv' && (rec.status !== 'passed' || !rec.certNumber)) return res.status(409).json({ error: 'Deze deelnemer heeft geen certificaat om in te trekken.' });
+      if (body.herstel) {
+        delete rec.revokedAt; delete rec.revokeReason;
+      } else {
+        rec.revokedAt = new Date().toISOString();
+        rec.revokeReason = String(body.reden || '').trim().slice(0, 200) || null;
+      }
+      if (!(await kv.update(key, rec))) return res.status(500).json({ error: 'Opslaan mislukt.' });
+      return res.status(200).json({ ok: true, revokedAt: rec.revokedAt || null, revokeReason: rec.revokeReason || null });
+    }
+
     if (body.action === 'resendCert') {
       const token = String(body.token || '').slice(0, 40);
       const rec = token ? await kv.get(`participant:${token}`) : null;
       if (!rec || rec.status !== 'passed' || !rec.certNumber) return res.status(404).json({ error: 'Geen geslaagde deelnemer gevonden.' });
+      if (rec.revokedAt) return res.status(409).json({ error: 'Dit certificaat is ingetrokken en wordt niet meer gemaild.' });
       const mail = await sendCertificateMail(rec, token);
       return res.status(200).json({ ok: true, mailSent: !!mail.sent, mailReason: mail.reason || null });
     }

@@ -1336,6 +1336,7 @@ var app=document.getElementById('app');
 if(!code){app.innerHTML='<p class="fout">Geen pas gevonden.</p>';}
 else fetch('/api/verify?code='+encodeURIComponent(code)).then(function(r){return r.json()}).then(function(r){
   if(!r||!r.found){app.innerHTML='<p class="fout">Deze pas is niet gevonden.</p>';return;}
+  if(r.revoked){app.innerHTML='<p class="fout">Deze pas is door SKB BHV ingetrokken en is niet meer geldig.</p>';return;}
   try{localStorage.setItem('skb-mijn-pas',code);}catch(e){}
   var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);
   app.outerHTML='<div class="pas"><div class="top"><div class="logo"><img src="'+LOGO+'" alt="SKB BHV"></div><div><b>BHV-pas</b><span>Bedrijfshulpverlener</span></div></div><div class="lint"></div>'+

@@ -53,7 +53,7 @@ const POGINGEN_OP = 'Je hebt het examen al 2 keer gemaakt (1 herkansing). Voor e
 
 function publicRecord(record) {
   // Nooit de examensleutel en niet wie het examen heeft besteld (dat gaat de deelnemer niet aan).
-  const { exam, buyerEmail, ...rest } = record;
+  const { exam, buyerEmail, revokeReason, ...rest } = record;
   return rest;
 }
 

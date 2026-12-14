@@ -45,7 +45,7 @@ async function stuurHerinneringen(rows, now, siteUrl) {
   let n = 0;
   for (const r of rows) {
     const p = r.value;
-    if (!p || p.status !== 'passed' || !p.certNumber) continue;
+    if (!p || p.status !== 'passed' || !p.certNumber || p.revokedAt) continue;
     const left = dagenTot(geldigTot(p), now);
     let veld = null;
     if (left <= 14 && left >= 0 && !p.remind14At) veld = 'remind14At';
@@ -75,7 +75,7 @@ async function stuurEhboHerinneringen(now, siteUrl) {
   const rows = await kv.scan('ehbo:', 5000);
   for (const r of rows) {
     const p = r.value;
-    if (!p || typeof p !== 'object' || !p.validUntil || !isValidEmail(normalizeEmail(p.email))) continue;
+    if (!p || typeof p !== 'object' || p.revokedAt || !p.validUntil || !isValidEmail(normalizeEmail(p.email))) continue;
     const left = dagenTot(new Date(p.validUntil + 'T12:00:00Z'), now);
     let veld = null;
     if (left <= 14 && left >= 0 && !p.remind14At) veld = 'remind14At';
@@ -103,7 +103,7 @@ async function stuurReviewVerzoeken(rows, now) {
   let n = 0;
   for (const r of rows) {
     const p = r.value;
-    if (!p || p.status !== 'passed' || p.reviewAskedAt || !p.passDate) continue;
+    if (!p || p.status !== 'passed' || p.revokedAt || p.reviewAskedAt || !p.passDate) continue;
     const ago = now - new Date(p.passDate).getTime();
     if (ago < 20 * 60 * 60 * 1000 || ago > 4 * DAG) continue;
     const to = certRecipients(p);
@@ -139,7 +139,7 @@ async function stuurBhvFit(now, siteUrl) {
     }
     for (const t of tokens) {
       const p = await kv.get(`participant:${t}`);
-      if (!p || p.status !== 'passed' || !p.verifyCode || p.fitUit) continue;
+      if (!p || p.status !== 'passed' || p.revokedAt || !p.verifyCode || p.fitUit) continue;
       const to = normalizeEmail(p.email);
       if (!isValidEmail(to) || to === normalizeEmail(werkgever)) continue;
       const link = `${siteUrl}/fit/${encodeURIComponent(p.verifyCode)}?m=${maand}`;

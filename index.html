@@ -1722,6 +1722,9 @@ body.beheer-app .beheer-badge{display:inline-flex;align-items:center;font-family
 .bh-tag.st-failed{background:rgba(255,255,255,.08);color:#C9CFD8;}
 .bh-tag.st-progress{background:rgba(255,170,0,.14);color:#FFB020;}
 .bh-tag.todo{background:#E0101F;color:#fff;}
+.bh-tag.ingetrokken{background:#3A0B10;color:#FF6B76;border:1px solid #7A1A22;}
+.bh-row.is-ingetrokken .bh-main b{text-decoration:line-through;text-decoration-color:#FF6B76;}
+.bh-acts button.bh-intrek{color:#FF7A84;}
 .bh-leeg{color:#9AA4B1;padding:18px 4px;margin:0;}
 .beheer-pas-top{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:14px;}
 .beheer-pas-top select,.beheer-pas-top input{background:#0E1115;color:#fff;border:1px solid #242A33;border-radius:4px;padding:10px 12px;font-size:14.5px;}
@@ -3766,6 +3769,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
                 <option value="todo">Nog te printen</option>
                 <option value="done">Al geprint</option>
                 <option value="all">Alle pasjes</option>
+                <option value="ingetrokken">Ingetrokken</option>
               </select>
             </div>
             <div class="beheer-pas-actions">
@@ -3850,6 +3854,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
                 <option value="todo">Nog te printen</option>
                 <option value="done">Al geprint</option>
                 <option value="all">Alle EHBO-pasjes</option>
+                <option value="ingetrokken">Ingetrokken</option>
               </select>
             </div>
             <div class="beheer-pas-actions">
@@ -6100,8 +6105,9 @@ function backToRoster(){
 }
 
 function viewCertificateFor(idx){
-  state.activeIndex = idx;
   const p = state.roster[idx];
+  if(p && p.revokedAt){ showToast('Dit certificaat is door SKB BHV ingetrokken en is niet meer geldig.'); return; }
+  state.activeIndex = idx;
   renderCertificate(p.correct, p.total, p.pct);
   goTo('certificate');
 }
@@ -6708,16 +6714,19 @@ function beheerRij(p, metCheck){
   const meta = [pkgNaam, p.company, p.buyerEmail || p.orderEmail].filter(Boolean).map(beheerEsc).join(' · ');
   const nrs = [p.certNumber, p.pasNumber].filter(Boolean).map(beheerEsc).join(' · ');
   const id = beheerEsc(p.token || '');
-  const check = metCheck ? `<input type="checkbox" class="bh-chk" data-token="${id}" ${BEHEER.gekozen.has(p.token)?'checked':''} onchange="beheerKies(this)" ${p.token?'':'disabled title="Geen deelnemersrecord"'}>` : '';
-  const geprint = p.pasPrintedAt ? `<span class="bh-tag ok">Geprint ${beheerEsc(formatDateNL(p.pasPrintedAt))}</span>` : (p.pasNumber ? '<span class="bh-tag todo">Te printen</span>' : '');
+  const check = metCheck ? `<input type="checkbox" class="bh-chk" data-token="${id}" ${BEHEER.gekozen.has(p.token)?'checked':''} onchange="beheerKies(this)" ${!p.token?'disabled title="Geen deelnemersrecord"':(p.revokedAt?'disabled title="Ingetrokken"':'')}>` : '';
+  const intrek = p.revokedAt ? `<span class="bh-tag ingetrokken" title="${beheerEsc(p.revokeReason || '')}">Ingetrokken ${beheerEsc(formatDateNL(p.revokedAt))}</span>` : '';
+  const intrekKnop = (st==='passed' && p.token && p.certNumber) ? (p.revokedAt ? `<button type="button" onclick="bhvIntrekken('${id}', true)">Herstellen</button>` : `<button type="button" class="bh-intrek" onclick="bhvIntrekken('${id}', false)">Intrekken</button>`) : '';
+  const geprint = p.revokedAt ? '' : p.pasPrintedAt ? `<span class="bh-tag ok">Geprint ${beheerEsc(formatDateNL(p.pasPrintedAt))}</span>` : (p.pasNumber ? '<span class="bh-tag todo">Te printen</span>' : '');
   const score = (st==='passed' || st==='failed') && p.pct!=null ? ` ${beheerEsc(p.pct)}%` : '';
-  return `<div class="bh-row">${check}<div class="bh-main"><b>${beheerEsc(naam)}</b><span>${meta || '&nbsp;'}</span>${nrs?`<span class="bh-nr">${nrs}</span>`:''}</div>
-    <div class="bh-side"><span class="bh-tag st-${beheerEsc(st)}">${beheerEsc(STATUS_NL[st] || st)}${score}</span>${metCheck?geprint:''}${(p.token && !(!metCheck && st==='passed')) ? `<span class="bh-acts"><button type="button" onclick="beheerEmailWijzig('${id}')">E-mail wijzigen</button></span>` : ''}${(!metCheck && st==='passed' && p.token) ? `<span class="bh-acts"><a href="/?p=${encodeURIComponent(p.token)}" target="_blank" rel="noopener">Certificaat</a><button type="button" onclick="beheerEmailWijzig('${id}')">E-mail wijzigen</button><button type="button" onclick="beheerMailOpnieuw('${id}', this)">Mail opnieuw</button></span>` : ''}</div></div>`;
+  const reden = (p.revokedAt && p.revokeReason) ? `<span>Reden intrekking: ${beheerEsc(p.revokeReason)}</span>` : '';
+  return `<div class="bh-row${p.revokedAt?' is-ingetrokken':''}">${check}<div class="bh-main"><b>${beheerEsc(naam)}</b><span>${meta || '&nbsp;'}</span>${nrs?`<span class="bh-nr">${nrs}</span>`:''}${reden}</div>
+    <div class="bh-side"><span class="bh-tag st-${beheerEsc(st)}">${beheerEsc(STATUS_NL[st] || st)}${score}</span>${intrek}${metCheck?geprint:''}${(p.token && !(!metCheck && st==='passed')) ? `<span class="bh-acts"><button type="button" onclick="beheerEmailWijzig('${id}')">E-mail wijzigen</button>${intrekKnop}</span>` : ''}${(!metCheck && st==='passed' && p.token) ? `<span class="bh-acts"><a href="/?p=${encodeURIComponent(p.token)}" target="_blank" rel="noopener">Certificaat</a><button type="button" onclick="beheerEmailWijzig('${id}')">E-mail wijzigen</button>${p.revokedAt?'':`<button type="button" onclick="beheerMailOpnieuw('${id}', this)">Mail opnieuw</button>`}${intrekKnop}</span>` : ''}</div></div>`;
 }
 function beheerRenderOverzicht(){
   const L = BEHEER.lijst, d = BEHEER.data || {};
   const tel = s => L.filter(p => (p.status||'ready') === s).length;
-  const todo = beheerPasjes().filter(p => !p.pasPrintedAt).length;
+  const todo = beheerPasjes().filter(p => !p.pasPrintedAt && !p.revokedAt).length;
   const tiles = [
     ['Deelnemers', L.length, ''], ['Geslaagd', tel('passed'), 'ok'], ['Bezig / niet gestart', tel('progress') + tel('ready'), ''],
     ['Gezakt', tel('failed'), 'bad'], ['Pasjes te printen', todo, 'hot', "beheerTab('pasjes')"], ['Bestellingen', (d.orders||[]).length, ''], ['Klantaccounts', d.accounts || 0, ''],
@@ -6730,8 +6739,9 @@ function beheerRenderOverzicht(){
 function beheerRenderPasjes(){
   const f = document.getElementById('beheerPasFilter').value;
   let L = beheerPasjes();
-  if(f === 'todo') L = L.filter(p => !p.pasPrintedAt);
-  if(f === 'done') L = L.filter(p => p.pasPrintedAt);
+  if(f === 'todo') L = L.filter(p => !p.pasPrintedAt && !p.revokedAt);
+  if(f === 'done') L = L.filter(p => p.pasPrintedAt && !p.revokedAt);
+  if(f === 'ingetrokken') L = L.filter(p => p.revokedAt);
   BEHEER.zichtbaar = L;
   const zicht = new Set(L.map(p => p.token));
   Array.from(BEHEER.gekozen).forEach(t => { if(!zicht.has(t)) BEHEER.gekozen.delete(t); });
@@ -6741,18 +6751,18 @@ function beheerRenderPasjes(){
 }
 function beheerKies(el){ if(el.checked) BEHEER.gekozen.add(el.dataset.token); else BEHEER.gekozen.delete(el.dataset.token); beheerUpdateKnop(); }
 function beheerSelectAll(aan){
-  (BEHEER.zichtbaar || []).forEach(p => { if(!p.token) return; if(aan) BEHEER.gekozen.add(p.token); else BEHEER.gekozen.delete(p.token); });
+  (BEHEER.zichtbaar || []).forEach(p => { if(!p.token || p.revokedAt) return; if(aan) BEHEER.gekozen.add(p.token); else BEHEER.gekozen.delete(p.token); });
   document.querySelectorAll('#beheerPasList .bh-chk').forEach(c => { if(!c.disabled) c.checked = aan; });
   beheerUpdateKnop();
 }
 function beheerUpdateKnop(){
   const n = BEHEER.gekozen.size, b = document.getElementById('beheerPrintBtn');
   b.disabled = !n; b.textContent = n ? `Print ${n} pasje${n===1?'':'s'} op Badgy` : 'Print selectie op Badgy';
-  const all = document.getElementById('beheerPasAll'); const zicht = (BEHEER.zichtbaar||[]).filter(p=>p.token);
+  const all = document.getElementById('beheerPasAll'); const zicht = (BEHEER.zichtbaar||[]).filter(p=>p.token && !p.revokedAt);
   all.checked = zicht.length > 0 && zicht.every(p => BEHEER.gekozen.has(p.token));
 }
 function beheerPrintSelectie(){
-  const L = BEHEER.lijst.filter(p => p.token && BEHEER.gekozen.has(p.token));
+  const L = BEHEER.lijst.filter(p => p.token && !p.revokedAt && BEHEER.gekozen.has(p.token));
   if(!L.length) return;
   const zijde = document.getElementById('beheerPasZijde').value;
   printPassen(L, zijde);
@@ -6846,10 +6856,11 @@ async function ehboLaad(){
 function ehboRenderLijst(){
   const f = document.getElementById('ehFilter').value;
   let L = EHBO.lijst.slice();
-  const todo = L.filter(p => !p.pasPrintedAt).length;
+  const todo = L.filter(p => !p.pasPrintedAt && !p.revokedAt).length;
   document.getElementById('btEhboCount').textContent = todo ? todo : '';
-  if(f === 'todo') L = L.filter(p => !p.pasPrintedAt);
-  if(f === 'done') L = L.filter(p => p.pasPrintedAt);
+  if(f === 'todo') L = L.filter(p => !p.pasPrintedAt && !p.revokedAt);
+  if(f === 'done') L = L.filter(p => p.pasPrintedAt && !p.revokedAt);
+  if(f === 'ingetrokken') L = L.filter(p => p.revokedAt);
   const zq = ((document.getElementById('ehZoek') || {}).value || '').toLowerCase().trim();
   if(zq) L = L.filter(p => [p.first, p.last, p.email, p.ehboNumber, p.plaats, p.postcode, p.straat, p.kwal].join(' ').toLowerCase().includes(zq));
   EHBO.zichtbaar = L;
@@ -6857,31 +6868,34 @@ function ehboRenderLijst(){
   Array.from(EHBO.gekozen).forEach(t => { if(!zicht.has(t)) EHBO.gekozen.delete(t); });
   document.getElementById('ehLijst').innerHTML = L.length ? L.map(p => {
     const id = beheerEsc(p.id);
-    const geprint = p.pasPrintedAt ? '<span class="bh-tag ok">Geprint ' + beheerEsc(formatDateNL(p.pasPrintedAt)) + '</span>' : '<span class="bh-tag todo">Te printen</span>';
+    const geprint = p.revokedAt ? '<span class="bh-tag ingetrokken" title="' + beheerEsc(p.revokeReason || '') + '">Ingetrokken ' + beheerEsc(formatDateNL(p.revokedAt)) + '</span>'
+      : p.pasPrintedAt ? '<span class="bh-tag ok">Geprint ' + beheerEsc(formatDateNL(p.pasPrintedAt)) + '</span>' : '<span class="bh-tag todo">Te printen</span>';
     const verlopen = p.validUntil && new Date(p.validUntil + 'T23:59:59') < new Date();
-    return '<div class="bh-row"><input type="checkbox" class="bh-chk" data-id="' + id + '" ' + (EHBO.gekozen.has(p.id) ? 'checked' : '') + ' onchange="ehboKies(this)">'
+    return '<div class="bh-row' + (p.revokedAt ? ' is-ingetrokken' : '') + '"><input type="checkbox" class="bh-chk" data-id="' + id + '" ' + (EHBO.gekozen.has(p.id) ? 'checked' : '') + (p.revokedAt ? ' disabled title="Ingetrokken"' : '') + ' onchange="ehboKies(this)">'
       + '<div class="bh-main"><b>' + beheerEsc(((p.first||'') + ' ' + (p.last||'')).trim()) + '</b>'
       + '<span>' + beheerEsc([p.kwal, 'geldig t/m ' + formatDateNL(p.validUntil), verlopen ? 'VERLOPEN' : '', p.email || 'geen e-mail'].filter(Boolean).join(' · ')) + '</span>'
       + (p.straat ? '<span>Verzenden naar: ' + beheerEsc([p.straat, ((p.postcode||'') + ' ' + (p.plaats||'')).trim()].filter(Boolean).join(', ')) + '</span>' : '')
-      + '<span class="bh-nr">' + beheerEsc(p.ehboNumber || '') + '</span></div>'
+      + '<span class="bh-nr">' + beheerEsc(p.ehboNumber || '') + '</span>'
+      + ((p.revokedAt && p.revokeReason) ? '<span>Reden intrekking: ' + beheerEsc(p.revokeReason) + '</span>' : '') + '</div>'
       + '<div class="bh-side"><span class="bh-tag ehbo-groen">EHBO</span>' + geprint
       + '<span class="bh-acts"><a href="/c/' + encodeURIComponent(p.verifyCode) + '?certificaat=1" target="_blank" rel="noopener">Certificaat</a>'
       + '<button type="button" onclick="ehboEmail(\'' + id + '\')">E-mail wijzigen</button>'
-      + '<button type="button" ' + (p.email ? '' : 'disabled ') + 'onclick="ehboMailCert(\'' + id + '\', this)">' + (p.certMailAt ? 'Mail opnieuw' : 'Mail certificaat') + '</button></span>'
+      + (p.revokedAt ? '' : '<button type="button" ' + (p.email ? '' : 'disabled ') + 'onclick="ehboMailCert(\'' + id + '\', this)">' + (p.certMailAt ? 'Mail opnieuw' : 'Mail certificaat') + '</button>')
+      + (p.revokedAt ? '<button type="button" onclick="ehboIntrekken(\'' + id + '\', true)">Herstellen</button>' : '<button type="button" class="bh-intrek" onclick="ehboIntrekken(\'' + id + '\', false)">Intrekken</button>') + '</span>'
       + '<button class="ehbo-del" onclick="ehboVerwijder(\'' + id + '\')">Verwijderen</button></div></div>';
   }).join('') : '<p class="bh-leeg">' + (f === 'todo' ? 'Geen EHBO-pasjes meer te printen.' : 'Geen EHBO-pasjes gevonden.') + '</p>';
   ehboUpdateKnop();
 }
 function ehboKies(el){ if(el.checked) EHBO.gekozen.add(el.dataset.id); else EHBO.gekozen.delete(el.dataset.id); ehboUpdateKnop(); }
 function ehboSelectAll(aan){
-  (EHBO.zichtbaar || []).forEach(p => { if(aan) EHBO.gekozen.add(p.id); else EHBO.gekozen.delete(p.id); });
-  document.querySelectorAll('#ehLijst .bh-chk').forEach(c => { c.checked = aan; });
+  (EHBO.zichtbaar || []).forEach(p => { if(p.revokedAt) return; if(aan) EHBO.gekozen.add(p.id); else EHBO.gekozen.delete(p.id); });
+  document.querySelectorAll('#ehLijst .bh-chk').forEach(c => { if(!c.disabled) c.checked = aan; });
   ehboUpdateKnop();
 }
 function ehboUpdateKnop(){
   const n = EHBO.gekozen.size, b = document.getElementById('ehPrintBtn');
   b.disabled = !n; b.textContent = n ? 'Print ' + n + ' pasje' + (n === 1 ? '' : 's') + ' op Badgy' : 'Print selectie op Badgy';
-  const zicht = EHBO.zichtbaar || [];
+  const zicht = (EHBO.zichtbaar || []).filter(p => !p.revokedAt);
   document.getElementById('ehAll').checked = zicht.length > 0 && zicht.every(p => EHBO.gekozen.has(p.id));
 }
 async function ehboAanmaken(){
@@ -6911,12 +6925,12 @@ function csvDownload(naam, kop, rijen){
 }
 function ehboExportCsv(){
   const L = EHBO.zichtbaar && EHBO.zichtbaar.length ? EHBO.zichtbaar : EHBO.lijst;
-  csvDownload('ehbo-pasjes', ['Pasnummer','Voornaam','Achternaam','Geboortedatum','Kwalificatie','Behaald op','Geldig t/m','E-mail','Telefoon','Straat','Postcode','Plaats','Geprint'],
-    L.map(p => [p.ehboNumber, p.first, p.last, p.birthdate, p.kwal, p.passDate, p.validUntil, p.email, p.tel, p.straat, p.postcode, p.plaats, p.pasPrintedAt ? p.pasPrintedAt.slice(0,10) : '']));
+  csvDownload('ehbo-pasjes', ['Pasnummer','Voornaam','Achternaam','Geboortedatum','Kwalificatie','Behaald op','Geldig t/m','E-mail','Telefoon','Straat','Postcode','Plaats','Geprint','Ingetrokken'],
+    L.map(p => [p.ehboNumber, p.first, p.last, p.birthdate, p.kwal, p.passDate, p.validUntil, p.email, p.tel, p.straat, p.postcode, p.plaats, p.pasPrintedAt ? p.pasPrintedAt.slice(0,10) : '', p.revokedAt ? p.revokedAt.slice(0,10) : '']));
 }
 function beheerExportCsv(){
-  csvDownload('bhv-deelnemers', ['Voornaam','Achternaam','Status','Pakket','Bedrijf','E-mail','Certificaatnummer','Pasnummer','Behaald op','Score %','Pas geprint'],
-    BEHEER.lijst.map(p => [p.first, p.last, STATUS_NL[p.status || 'ready'] || p.status, p.pkg, p.company, p.buyerEmail || p.orderEmail, p.certNumber, p.pasNumber, p.passDate, p.pct, p.pasPrintedAt ? p.pasPrintedAt.slice(0,10) : '']));
+  csvDownload('bhv-deelnemers', ['Voornaam','Achternaam','Status','Pakket','Bedrijf','E-mail','Certificaatnummer','Pasnummer','Behaald op','Score %','Pas geprint','Ingetrokken'],
+    BEHEER.lijst.map(p => [p.first, p.last, STATUS_NL[p.status || 'ready'] || p.status, p.pkg, p.company, p.buyerEmail || p.orderEmail, p.certNumber, p.pasNumber, p.passDate, p.pct, p.pasPrintedAt ? p.pasPrintedAt.slice(0,10) : '', p.revokedAt ? p.revokedAt.slice(0,10) : '']));
 }
 async function ehboTheorieAfronden(id){
   const t = (EHBO.theorie || []).find(x => x.id === id); if(!t) return;
@@ -7019,6 +7033,23 @@ async function ehboEmail(id){
     ehboMsg('E-mailadres opgeslagen.' + (opnieuw ? (r.mailSent ? ' Certificaat verstuurd.' : ' Niet verstuurd: ' + (r.mailReason||'')) : ''), opnieuw && !r.mailSent);
   }catch(e){ ehboMsg(e.message, true); }
 }
+async function ehboIntrekken(id, herstel){
+  const p = EHBO.lijst.find(x => x.id === id); if(!p) return;
+  const naam = ((p.first||'') + ' ' + (p.last||'')).trim();
+  let reden = '';
+  if(herstel){
+    if(!confirm('Intrekking van de EHBO-pas van ' + naam + ' (' + p.ehboNumber + ') ongedaan maken?\n\nDe pas is daarna weer geldig bij de QR-check.')) return;
+  } else {
+    reden = prompt('EHBO-pas van ' + naam + ' (' + p.ehboNumber + ') intrekken.\n\nDe QR-check toont daarna "Ingetrokken — niet geldig". Reden (alleen intern zichtbaar, mag leeg):', '');
+    if(reden === null) return;
+  }
+  try{
+    const r = await beheerApi('revokePas', { soort:'ehbo', id, reden, herstel: !!herstel });
+    p.revokedAt = r.revokedAt; p.revokeReason = r.revokeReason;
+    if(p.revokedAt) EHBO.gekozen.delete(id);
+    ehboRenderLijst(); ehboMsg(herstel ? 'EHBO-pas van ' + naam + ' is weer geldig.' : 'EHBO-pas van ' + naam + ' is ingetrokken.');
+  }catch(e){ ehboMsg(e.message, true); }
+}
 async function ehboVerwijder(id){
   const p = EHBO.lijst.find(x => x.id === id); if(!p) return;
   if(!confirm('EHBO-pas van ' + p.first + ' ' + p.last + ' (' + p.ehboNumber + ') definitief verwijderen? De QR-code werkt daarna niet meer.')) return;
@@ -7029,7 +7060,7 @@ async function ehboVerwijder(id){
   }catch(e){ ehboMsg(e.message, true); }
 }
 function ehboPrint(){
-  const L = EHBO.lijst.filter(p => EHBO.gekozen.has(p.id));
+  const L = EHBO.lijst.filter(p => !p.revokedAt && EHBO.gekozen.has(p.id));
   if(!L.length) return;
   const zijde = document.getElementById('ehZijde').value;
   const w = window.open('', '_blank');
@@ -7197,6 +7228,24 @@ async function beheerEmailWijzig(token){
     beheerToon('E-mailadres opgeslagen.' + (opnieuw ? (r.mailSent ? ' Certificaatmail verstuurd.' : ' Niet verstuurd: ' + (r.mailReason||'')) : ''));
   }catch(e){ beheerToon(e.message, true); }
 }
+async function bhvIntrekken(token, herstel){
+  const p = BEHEER.lijst.find(x => x.token === token); if(!p) return;
+  const naam = ((p.first||'') + ' ' + (p.last||'')).trim();
+  const nr = [p.certNumber, p.pasNumber].filter(Boolean).join(' / ');
+  let reden = '';
+  if(herstel){
+    if(!confirm('Intrekking van het BHV-certificaat' + (p.pasNumber ? ' en de BHV-pas' : '') + ' van ' + naam + ' (' + nr + ') ongedaan maken?\n\nHet is daarna weer geldig bij de QR-check.')) return;
+  } else {
+    reden = prompt('BHV-certificaat' + (p.pasNumber ? ' en BHV-pas' : '') + ' van ' + naam + ' (' + nr + ') intrekken.\n\nDe QR-check, de digitale pas en het certificaat tonen daarna "Ingetrokken — niet geldig". Reden (alleen intern zichtbaar, mag leeg):', '');
+    if(reden === null) return;
+  }
+  try{
+    const r = await beheerApi('revokePas', { soort:'bhv', id: token, reden, herstel: !!herstel });
+    BEHEER.lijst.forEach(x => { if(x.token === token){ x.revokedAt = r.revokedAt; x.revokeReason = r.revokeReason; } });
+    if(r.revokedAt) BEHEER.gekozen.delete(token);
+    beheerRenderAlles(); beheerToon(herstel ? 'Certificaat van ' + naam + ' is weer geldig.' : 'Certificaat' + (p.pasNumber ? ' en pas' : '') + ' van ' + naam + ' ingetrokken.');
+  }catch(e){ beheerToon(e.message, true); }
+}
 async function beheerMailOpnieuw(token, el){
   if(!confirm('Certificaatmail opnieuw versturen?')) return;
   el.disabled = true;
@@ -7249,6 +7298,7 @@ function teamLeden(){
   return lijst;
 }
 function teamStatus(e){
+  if(e.revokedAt) return { k:'rood', t:'Ingetrokken', d:null, left:-1 };
   if(e.status !== 'passed' || !e.passDate) return { k:'grijs', t: e.status === 'failed' ? 'Niet geslaagd' : 'Nog niet geslaagd', d:null, left:null };
   const tot = new Date(e.passDate); tot.setFullYear(tot.getFullYear() + 1);
   const left = Math.ceil((tot - new Date()) / 86400000);
@@ -8147,8 +8197,13 @@ async function initFromParticipantLink(token){
       correct: data.correct ?? null, total: data.total ?? (data.pct == null && data.status === 'passed' ? null : 75), pct: (data.pct == null && data.status === 'passed') ? null : (data.pct || 0),
       certNumber: data.certNumber || null, pasNumber: data.pasNumber || null, passDate: data.passDate || null,
       theorie: data.theorie, praktijk: data.praktijk, pkg: data.pkg, verifyCode: data.verifyCode || null,
-      token: token,
+      revokedAt: data.revokedAt || null, token: token,
     }];
+    if(data.revokedAt){
+      goTo('home');
+      showToast('Dit BHV-certificaat is door SKB BHV ingetrokken en is niet meer geldig. Vragen? Mail info@oibase.nl.');
+      return;
+    }
     state.activeIndex = 0;
     state.participantMode = true;
 
