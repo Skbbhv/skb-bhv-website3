@@ -17,7 +17,7 @@ const RESET_TTL = 30 * 60;
 const EHBO_KWALIFICATIES = ['EHBO', 'EHBO + AED', 'Kinder-EHBO', 'EHBO-herhaling'];
 
 const P_FIELDS = ['token', 'first', 'last', 'birthdate', 'pkg', 'status', 'correct', 'total', 'pct', 'certNumber',
-  'pasNumber', 'passDate', 'withPasje', 'theorie', 'praktijk', 'verifyCode', 'onLocation', 'buyerEmail', 'orderId', 'createdAt', 'createdBy', 'attempts', 'pasPrintedAt', 'revokedAt', 'revokeReason'];
+  'pasNumber', 'passDate', 'withPasje', 'theorie', 'praktijk', 'verifyCode', 'onLocation', 'buyerEmail', 'orderId', 'createdAt', 'createdBy', 'attempts', 'pasPrintedAt', 'revokedAt', 'revokeReason', 'pasHistorie'];
 
 function pick(obj, fields) {
   const out = {};
@@ -338,6 +338,10 @@ export default async function handler(req, res) {
       await kv.del(`ehbo:${id}`);
       if (rec.verifyCode) await kv.del(`ehbover:${rec.verifyCode}`);
       if (rec.ehboNumber) await kv.del(`ehbonr:${rec.ehboNumber}`);
+      for (const h of Array.isArray(rec.pasHistorie) ? rec.pasHistorie : []) {
+        if (h.verifyCode) await kv.del(`ehbover:${h.verifyCode}`);
+        if (h.pasNumber) await kv.del(`ehbonr:${h.pasNumber}`);
+      }
       return res.status(200).json({ ok: true });
     }
 
@@ -358,6 +362,51 @@ export default async function handler(req, res) {
       }
       if (!(await kv.update(key, rec))) return res.status(500).json({ error: 'Opslaan mislukt.' });
       return res.status(200).json({ ok: true, revokedAt: rec.revokedAt || null, revokeReason: rec.revokeReason || null });
+    }
+
+    // Pasje kwijt: nieuw pasje (nieuw pasnummer + nieuwe QR-code) en het oude blokkeren.
+    // De oude QR-code blijft bestaan als markering, zodat de check 'Geblokkeerd — vervangen' toont.
+    // Het certificaat zelf (BHV-certificaatnummer, geldigheid) blijft ongewijzigd.
+    if (body.action === 'vervangPas') {
+      const soort = body.soort === 'ehbo' ? 'ehbo' : 'bhv';
+      const id = String(body.id || '').slice(0, 40);
+      const key = soort === 'ehbo' ? `ehbo:${id}` : `participant:${id}`;
+      const rec = id ? await kv.get(key) : null;
+      if (!rec) return res.status(404).json({ error: soort === 'ehbo' ? 'EHBO-pas niet gevonden.' : 'Deelnemer niet gevonden.' });
+      if (rec.revokedAt) return res.status(409).json({ error: 'Deze pas is ingetrokken. Herstel hem eerst voordat je een nieuw pasje aanvraagt.' });
+      const oudNr = soort === 'ehbo' ? rec.ehboNumber : rec.pasNumber;
+      if (soort === 'bhv' && (rec.status !== 'passed' || !rec.certNumber)) return res.status(409).json({ error: 'Deze deelnemer heeft geen certificaat.' });
+      if (!oudNr || !rec.verifyCode) return res.status(409).json({ error: 'Er is nog geen pasje uitgegeven om te vervangen.' });
+      const nu = new Date().toISOString();
+      const reden = String(body.reden || '').trim().slice(0, 200) || null;
+      const oudCode = rec.verifyCode;
+      let nieuwNr, nieuwCode;
+      if (soort === 'ehbo') { nieuwNr = await issueEhboNumber(id); nieuwCode = await newEhboVerifyCode(id); }
+      else { nieuwNr = await issuePasNumber(); nieuwCode = await newVerifyCode(id); }
+      rec.pasHistorie = [...(Array.isArray(rec.pasHistorie) ? rec.pasHistorie : []), { pasNumber: oudNr, verifyCode: oudCode, vervangenAt: nu, reden }].slice(-10);
+      if (soort === 'ehbo') rec.ehboNumber = nieuwNr; else rec.pasNumber = nieuwNr;
+      rec.verifyCode = nieuwCode;
+      rec.pasPrintedAt = null; // komt terug in de printlijst
+      if (!(await kv.update(key, rec))) return res.status(500).json({ error: 'Opslaan mislukt.' });
+      // Oude QR-code (en bij EHBO het oude pasnummer) blokkeren
+      const blok = { vervangen: true, soort, id, pasNumber: oudNr, at: nu };
+      if (soort === 'ehbo') {
+        await kv.set(`ehbover:${oudCode}`, blok, { ex: EHBO_TTL_SECONDS });
+        await kv.set(`ehbonr:${oudNr}`, blok, { ex: EHBO_TTL_SECONDS });
+      } else {
+        await kv.set(`verify:${oudCode}`, blok, { ex: PASSED_TTL_SECONDS });
+      }
+      let mail = { sent: false, reason: 'Niet verstuurd (uitgezet).' };
+      if (body.sendMail) {
+        try {
+          mail = soort === 'ehbo'
+            ? (rec.email ? await sendEhboCertificateMail(rec) : { sent: false, reason: 'Geen e-mailadres bekend.' })
+            : await sendCertificateMail(rec, id);
+          if (soort === 'ehbo' && mail.sent) { rec.certMailAt = new Date().toISOString(); await kv.update(key, rec); }
+        } catch (e) { console.error('mail na nieuw pasje mislukt:', e); mail = { sent: false, reason: 'Versturen mislukt.' }; }
+      }
+      return res.status(200).json({ ok: true, pasNumber: nieuwNr, verifyCode: nieuwCode, oudPasNumber: oudNr,
+        pasHistorie: rec.pasHistorie, mailSent: !!mail.sent, mailReason: mail.reason || null });
     }
 
     if (body.action === 'resendCert') {

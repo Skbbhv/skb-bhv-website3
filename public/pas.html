@@ -1336,6 +1336,7 @@ var app=document.getElementById('app');
 if(!code){app.innerHTML='<p class="fout">Geen pas gevonden.</p>';}
 else fetch('/api/verify?code='+encodeURIComponent(code)).then(function(r){return r.json()}).then(function(r){
   if(!r||!r.found){app.innerHTML='<p class="fout">Deze pas is niet gevonden.</p>';return;}
+  if(r.geblokkeerd){try{if(localStorage.getItem('skb-mijn-pas')===code)localStorage.removeItem('skb-mijn-pas');}catch(e){}app.innerHTML='<p class="fout">Dit pasje is vervangen door een nieuw exemplaar en is geblokkeerd. Gebruik de link uit je nieuwste e-mail van SKB BHV.</p>';return;}
   if(r.revoked){app.innerHTML='<p class="fout">Deze pas is door SKB BHV ingetrokken en is niet meer geldig.</p>';return;}
   try{localStorage.setItem('skb-mijn-pas',code);}catch(e){}
   var ios=/iPhone|iPad|iPod/i.test(navigator.userAgent);

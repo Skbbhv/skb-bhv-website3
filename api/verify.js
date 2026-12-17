@@ -35,6 +35,23 @@ function antwoord(r) {
   };
 }
 
+// Oud pasje dat is vervangen (kwijt/gestolen): QR-code is geblokkeerd.
+function geblokkeerdAntwoord(rec, blok) {
+  const ehbo = blok.soort === 'ehbo';
+  return {
+    found: true,
+    ehbo,
+    valid: false,
+    geblokkeerd: true,
+    blockedAt: blok.at || null,
+    name: rec ? `${rec.first || ''} ${rec.last || ''}`.trim() : '',
+    birthYear: rec && rec.birthdate ? String(rec.birthdate).slice(0, 4) : null,
+    pasNumber: blok.pasNumber || null,
+    certNumber: !ehbo && rec ? rec.certNumber || null : null,
+  };
+}
+const isBlok = (v) => !!(v && typeof v === 'object' && v.vervangen);
+
 // EHBO-pasjes (eigen nummerreeks en codes, zie admin-overview.js: ehboAdd)
 function ehboAntwoord(r) {
   const until = new Date(r.validUntil + 'T23:59:59');
@@ -63,8 +80,10 @@ export default async function handler(req, res) {
       const code = String((req.query && req.query.code) || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 20);
       if (!code) return res.status(400).json({ error: 'Code ontbreekt.' });
       token = await kv.get(`verify:${code}`);
+      if (isBlok(token)) return res.status(200).json(geblokkeerdAntwoord(await kv.get(`participant:${token.id}`), token));
       if (!token) {
         const ehboId = await kv.get(`ehbover:${code}`);
+        if (isBlok(ehboId)) return res.status(200).json(geblokkeerdAntwoord(await kv.get(`ehbo:${ehboId.id}`), ehboId));
         const ehbo = ehboId ? await kv.get(`ehbo:${ehboId}`) : null;
         if (ehbo) return res.status(200).json(ehboAntwoord(ehbo));
       }
@@ -78,7 +97,11 @@ export default async function handler(req, res) {
       if (!nr || !/^\d{4}-\d{2}-\d{2}$/.test(bd)) return res.status(400).json({ error: 'Vul certificaatnummer en geboortedatum in.' });
       if (nr.startsWith('SKB-E-')) {
         const ehboId = await kv.get(`ehbonr:${nr}`);
-        const ehbo = ehboId ? await kv.get(`ehbo:${ehboId}`) : null;
+        if (isBlok(ehboId)) {
+          const oud = await kv.get(`ehbo:${ehboId.id}`);
+          if (oud && String(oud.birthdate) === bd) return res.status(200).json(geblokkeerdAntwoord(oud, ehboId));
+        }
+        const ehbo = typeof ehboId === 'string' ? await kv.get(`ehbo:${ehboId}`) : null;
         if (ehbo && String(ehbo.birthdate) === bd) return res.status(200).json(ehboAntwoord(ehbo));
         const n = await kv.incr(k); if (n === 1) await kv.expire(k, 60 * 60);
         return res.status(200).json({ found: false });

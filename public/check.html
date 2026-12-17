@@ -85,6 +85,7 @@ function toon(r){
     u.innerHTML='<div class="result nee"><div class="stat"><div class="ico">'+ICO.nee+'</div><div><b>Niet gevonden</b><small>Dit certificaat staat niet in ons register. Het kan vervalst zijn, of de gegevens zijn verkeerd ingevoerd.</small></div></div></div>';
     return;
   }
+  if(r.geblokkeerd){toonGeblokkeerd(r);return;}
   if(r.revoked){toonIngetrokken(r);return;}
   if(r.ehbo){toonEhbo(r);return;}
   var cls=r.valid?'ok':'verl';
@@ -100,6 +101,18 @@ function toon(r){
    '<div class="row"><span>Certificaatnummer</span><b>'+esc(r.certNumber)+'</b></div>'+
    (r.pasNumber?'<div class="row"><span>Pasnummer</span><b>'+esc(r.pasNumber)+'</b></div>':'')+
    '</div></div><p class="tip">Vergelijk de naam en het geboortejaar met een identiteitsbewijs van de houder.</p>';
+  document.getElementById('handmatig').style.display='none';
+}
+function toonGeblokkeerd(r){
+  var u=document.getElementById('uitkomst');
+  var wat=r.ehbo?'Deze EHBO-pas':'Dit BHV-pasje';
+  u.innerHTML='<div class="result nee"><div class="stat"><div class="ico">'+ICO.nee+'</div><div><b>Geblokkeerd &mdash; pasje vervangen</b><small>'+wat+' is door SKB BHV geblokkeerd'+(r.blockedAt?' op '+esc(datum(r.blockedAt)):'')+', omdat er een nieuw pasje is uitgegeven (bijvoorbeeld na verlies of diefstal). Dit exemplaar is niet meer geldig.</small></div></div>'+
+   '<div class="rows">'+
+   '<div class="row naam"><span>Op naam van</span><b>'+esc(r.name)+'</b></div>'+
+   (r.birthYear?'<div class="row"><span>Geboortejaar</span><b>'+esc(r.birthYear)+'</b></div>':'')+
+   '<div class="row"><span>Status</span><b style="color:#FF6B76">Geblokkeerd</b></div>'+
+   (r.pasNumber?'<div class="row"><span>Geblokkeerd pasnummer</span><b>'+esc(r.pasNumber)+'</b></div>':'')+
+   '</div></div><p class="tip">Is dit de houder zelf? Vraag dan naar het nieuwe pasje en scan dat. Twijfel? Neem contact op met SKB BHV via info@oibase.nl.</p>';
   document.getElementById('handmatig').style.display='none';
 }
 function toonIngetrokken(r){

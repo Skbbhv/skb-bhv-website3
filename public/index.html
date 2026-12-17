@@ -6717,11 +6717,14 @@ function beheerRij(p, metCheck){
   const check = metCheck ? `<input type="checkbox" class="bh-chk" data-token="${id}" ${BEHEER.gekozen.has(p.token)?'checked':''} onchange="beheerKies(this)" ${!p.token?'disabled title="Geen deelnemersrecord"':(p.revokedAt?'disabled title="Ingetrokken"':'')}>` : '';
   const intrek = p.revokedAt ? `<span class="bh-tag ingetrokken" title="${beheerEsc(p.revokeReason || '')}">Ingetrokken ${beheerEsc(formatDateNL(p.revokedAt))}</span>` : '';
   const intrekKnop = (st==='passed' && p.token && p.certNumber) ? (p.revokedAt ? `<button type="button" onclick="bhvIntrekken('${id}', true)">Herstellen</button>` : `<button type="button" class="bh-intrek" onclick="bhvIntrekken('${id}', false)">Intrekken</button>`) : '';
+  const nieuwKnop = (st==='passed' && p.token && p.pasNumber && !p.revokedAt) ? `<button type="button" onclick="bhvNieuwPas('${id}')" title="Pasje kwijt: nieuw pasje en het oude blokkeren">Nieuw pasje</button>` : '';
+  const hist = Array.isArray(p.pasHistorie) ? p.pasHistorie : [];
+  const blokInfo = hist.length ? `<span>Geblokkeerd: ${hist.map(h => beheerEsc(h.pasNumber) + ' (' + beheerEsc(formatDateNL(h.vervangenAt)) + (h.reden ? ', ' + beheerEsc(h.reden) : '') + ')').join(' · ')}</span>` : '';
   const geprint = p.revokedAt ? '' : p.pasPrintedAt ? `<span class="bh-tag ok">Geprint ${beheerEsc(formatDateNL(p.pasPrintedAt))}</span>` : (p.pasNumber ? '<span class="bh-tag todo">Te printen</span>' : '');
   const score = (st==='passed' || st==='failed') && p.pct!=null ? ` ${beheerEsc(p.pct)}%` : '';
   const reden = (p.revokedAt && p.revokeReason) ? `<span>Reden intrekking: ${beheerEsc(p.revokeReason)}</span>` : '';
-  return `<div class="bh-row${p.revokedAt?' is-ingetrokken':''}">${check}<div class="bh-main"><b>${beheerEsc(naam)}</b><span>${meta || '&nbsp;'}</span>${nrs?`<span class="bh-nr">${nrs}</span>`:''}${reden}</div>
-    <div class="bh-side"><span class="bh-tag st-${beheerEsc(st)}">${beheerEsc(STATUS_NL[st] || st)}${score}</span>${intrek}${metCheck?geprint:''}${(p.token && !(!metCheck && st==='passed')) ? `<span class="bh-acts"><button type="button" onclick="beheerEmailWijzig('${id}')">E-mail wijzigen</button>${intrekKnop}</span>` : ''}${(!metCheck && st==='passed' && p.token) ? `<span class="bh-acts"><a href="/?p=${encodeURIComponent(p.token)}" target="_blank" rel="noopener">Certificaat</a><button type="button" onclick="beheerEmailWijzig('${id}')">E-mail wijzigen</button>${p.revokedAt?'':`<button type="button" onclick="beheerMailOpnieuw('${id}', this)">Mail opnieuw</button>`}${intrekKnop}</span>` : ''}</div></div>`;
+  return `<div class="bh-row${p.revokedAt?' is-ingetrokken':''}">${check}<div class="bh-main"><b>${beheerEsc(naam)}</b><span>${meta || '&nbsp;'}</span>${nrs?`<span class="bh-nr">${nrs}</span>`:''}${reden}${blokInfo}</div>
+    <div class="bh-side"><span class="bh-tag st-${beheerEsc(st)}">${beheerEsc(STATUS_NL[st] || st)}${score}</span>${intrek}${metCheck?geprint:''}${(p.token && !(!metCheck && st==='passed')) ? `<span class="bh-acts"><button type="button" onclick="beheerEmailWijzig('${id}')">E-mail wijzigen</button>${nieuwKnop}${intrekKnop}</span>` : ''}${(!metCheck && st==='passed' && p.token) ? `<span class="bh-acts"><a href="/?p=${encodeURIComponent(p.token)}" target="_blank" rel="noopener">Certificaat</a><button type="button" onclick="beheerEmailWijzig('${id}')">E-mail wijzigen</button>${p.revokedAt?'':`<button type="button" onclick="beheerMailOpnieuw('${id}', this)">Mail opnieuw</button>`}${nieuwKnop}${intrekKnop}</span>` : ''}</div></div>`;
 }
 function beheerRenderOverzicht(){
   const L = BEHEER.lijst, d = BEHEER.data || {};
@@ -6876,11 +6879,13 @@ function ehboRenderLijst(){
       + '<span>' + beheerEsc([p.kwal, 'geldig t/m ' + formatDateNL(p.validUntil), verlopen ? 'VERLOPEN' : '', p.email || 'geen e-mail'].filter(Boolean).join(' · ')) + '</span>'
       + (p.straat ? '<span>Verzenden naar: ' + beheerEsc([p.straat, ((p.postcode||'') + ' ' + (p.plaats||'')).trim()].filter(Boolean).join(', ')) + '</span>' : '')
       + '<span class="bh-nr">' + beheerEsc(p.ehboNumber || '') + '</span>'
-      + ((p.revokedAt && p.revokeReason) ? '<span>Reden intrekking: ' + beheerEsc(p.revokeReason) + '</span>' : '') + '</div>'
+      + ((p.revokedAt && p.revokeReason) ? '<span>Reden intrekking: ' + beheerEsc(p.revokeReason) + '</span>' : '')
+      + ((Array.isArray(p.pasHistorie) && p.pasHistorie.length) ? '<span>Geblokkeerd: ' + p.pasHistorie.map(h => beheerEsc(h.pasNumber) + ' (' + beheerEsc(formatDateNL(h.vervangenAt)) + (h.reden ? ', ' + beheerEsc(h.reden) : '') + ')').join(' · ') + '</span>' : '') + '</div>'
       + '<div class="bh-side"><span class="bh-tag ehbo-groen">EHBO</span>' + geprint
       + '<span class="bh-acts"><a href="/c/' + encodeURIComponent(p.verifyCode) + '?certificaat=1" target="_blank" rel="noopener">Certificaat</a>'
       + '<button type="button" onclick="ehboEmail(\'' + id + '\')">E-mail wijzigen</button>'
       + (p.revokedAt ? '' : '<button type="button" ' + (p.email ? '' : 'disabled ') + 'onclick="ehboMailCert(\'' + id + '\', this)">' + (p.certMailAt ? 'Mail opnieuw' : 'Mail certificaat') + '</button>')
+      + (p.revokedAt ? '' : '<button type="button" onclick="ehboNieuwPas(\'' + id + '\')" title="Pasje kwijt: nieuw pasje en het oude blokkeren">Nieuw pasje</button>')
       + (p.revokedAt ? '<button type="button" onclick="ehboIntrekken(\'' + id + '\', true)">Herstellen</button>' : '<button type="button" class="bh-intrek" onclick="ehboIntrekken(\'' + id + '\', false)">Intrekken</button>') + '</span>'
       + '<button class="ehbo-del" onclick="ehboVerwijder(\'' + id + '\')">Verwijderen</button></div></div>';
   }).join('') : '<p class="bh-leeg">' + (f === 'todo' ? 'Geen EHBO-pasjes meer te printen.' : 'Geen EHBO-pasjes gevonden.') + '</p>';
@@ -7048,6 +7053,20 @@ async function ehboIntrekken(id, herstel){
     p.revokedAt = r.revokedAt; p.revokeReason = r.revokeReason;
     if(p.revokedAt) EHBO.gekozen.delete(id);
     ehboRenderLijst(); ehboMsg(herstel ? 'EHBO-pas van ' + naam + ' is weer geldig.' : 'EHBO-pas van ' + naam + ' is ingetrokken.');
+  }catch(e){ ehboMsg(e.message, true); }
+}
+async function ehboNieuwPas(id){
+  const p = EHBO.lijst.find(x => x.id === id); if(!p) return;
+  const naam = ((p.first||'') + ' ' + (p.last||'')).trim();
+  const reden = prompt('Nieuw EHBO-pasje voor ' + naam + '.\n\nHet oude pasje (' + p.ehboNumber + ') wordt direct geblokkeerd: de QR-check toont daarna "Geblokkeerd — pasje vervangen". Het nieuwe pasje krijgt een nieuw pasnummer en een nieuwe QR-code en komt in de printlijst.\n\nReden (alleen intern, bijv. kwijt / gestolen):', 'Kwijt');
+  if(reden === null) return;
+  const mail = !!p.email && confirm('Certificaat met de nieuwe QR-code ook mailen naar ' + p.email + '?\n\n(OK = mailen, Annuleren = niet mailen)');
+  try{
+    const r = await beheerApi('vervangPas', { soort:'ehbo', id, reden, sendMail: mail });
+    p.ehboNumber = r.pasNumber; p.verifyCode = r.verifyCode; p.pasHistorie = r.pasHistorie; p.pasPrintedAt = null;
+    if(r.mailSent) p.certMailAt = new Date().toISOString();
+    ehboRenderLijst();
+    ehboMsg('Oud pasje ' + r.oudPasNumber + ' geblokkeerd. Nieuw pasje ' + r.pasNumber + ' staat klaar om te printen.' + (mail ? (r.mailSent ? ' Certificaat gemaild.' : ' Niet gemaild: ' + (r.mailReason || '')) : ''), mail && !r.mailSent);
   }catch(e){ ehboMsg(e.message, true); }
 }
 async function ehboVerwijder(id){
@@ -7244,6 +7263,20 @@ async function bhvIntrekken(token, herstel){
     BEHEER.lijst.forEach(x => { if(x.token === token){ x.revokedAt = r.revokedAt; x.revokeReason = r.revokeReason; } });
     if(r.revokedAt) BEHEER.gekozen.delete(token);
     beheerRenderAlles(); beheerToon(herstel ? 'Certificaat van ' + naam + ' is weer geldig.' : 'Certificaat' + (p.pasNumber ? ' en pas' : '') + ' van ' + naam + ' ingetrokken.');
+  }catch(e){ beheerToon(e.message, true); }
+}
+async function bhvNieuwPas(token){
+  const p = BEHEER.lijst.find(x => x.token === token); if(!p) return;
+  const naam = ((p.first||'') + ' ' + (p.last||'')).trim();
+  const reden = prompt('Nieuw BHV-pasje voor ' + naam + '.\n\nHet oude pasje (' + p.pasNumber + ') wordt direct geblokkeerd: de QR-check en de oude digitale pas tonen daarna "Geblokkeerd — pasje vervangen". Het certificaat blijft geldig. Het nieuwe pasje krijgt een nieuw pasnummer en een nieuwe QR-code en komt in de printlijst.\n\nReden (alleen intern, bijv. kwijt / gestolen):', 'Kwijt');
+  if(reden === null) return;
+  const adres = p.buyerEmail || p.email || p.orderEmail || '';
+  const mail = !!adres && confirm('Certificaatmail met de nieuwe digitale pas ook versturen naar ' + adres + '?\n\n(OK = mailen, Annuleren = niet mailen)');
+  try{
+    const r = await beheerApi('vervangPas', { soort:'bhv', id: token, reden, sendMail: mail });
+    BEHEER.lijst.forEach(x => { if(x.token === token){ x.pasNumber = r.pasNumber; x.verifyCode = r.verifyCode; x.pasHistorie = r.pasHistorie; x.pasPrintedAt = null; } });
+    beheerRenderAlles();
+    beheerToon('Oud pasje ' + r.oudPasNumber + ' geblokkeerd. Nieuw pasje ' + r.pasNumber + ' staat bij "Te printen".' + (mail ? (r.mailSent ? ' Mail verstuurd.' : ' Niet gemaild: ' + (r.mailReason || '')) : ''), mail && !r.mailSent);
   }catch(e){ beheerToon(e.message, true); }
 }
 async function beheerMailOpnieuw(token, el){
