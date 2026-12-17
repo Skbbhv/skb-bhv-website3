@@ -6789,11 +6789,12 @@ async function beheerMarkeer(undo){
   const tokens = BEHEER.laatstGeprint || [];
   if(!tokens.length) return;
   try{
-    await beheerApi('markPrinted', { tokens, undo: !!undo });
+    const r = await beheerApi('markPrinted', { tokens, undo: !!undo });
+    if(r && typeof r.updated === 'number' && r.updated < tokens.length) beheerToon(`Let op: maar ${r.updated} van ${tokens.length} pasjes opgeslagen. Klik op Vernieuwen.`, true);
     const nu = new Date().toISOString();
     BEHEER.lijst.forEach(p => { if(tokens.includes(p.token)) p.pasPrintedAt = undo ? null : nu; });
     BEHEER.gekozen.clear(); beheerVerbergConfirm(); beheerRenderAlles();
-    beheerToon(`${tokens.length} pasje${tokens.length===1?'':'s'} ${undo ? 'teruggezet naar te printen' : 'gemarkeerd als geprint'}.`);
+    if(!(r && typeof r.updated === 'number' && r.updated < tokens.length)) beheerToon(`${tokens.length} pasje${tokens.length===1?'':'s'} ${undo ? 'teruggezet naar te printen' : 'gemarkeerd als geprint'}.`);
   }catch(e){ beheerToon(e.message, true); }
 }
 
