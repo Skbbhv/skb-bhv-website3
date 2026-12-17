@@ -3781,6 +3781,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
               <label class="beheer-check"><input type="checkbox" id="beheerPasAll" onchange="beheerSelectAll(this.checked)"> Alles selecteren</label>
               <span style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
                 <select id="beheerPasZijde" style="background:#0E1115;color:#fff;border:1px solid #242A33;border-radius:4px;padding:10px 12px;font-size:14.5px;"><option value="voor">Voorkant</option><option value="achter">Achterkant (website)</option></select>
+                <button class="btn btn-outline" id="beheerMarkBtn" onclick="beheerMarkeerSelectie()" disabled>Markeer als geprint</button>
                 <button class="btn btn-primary" id="beheerPrintBtn" onclick="beheerPrintSelectie()" disabled>Print selectie op Badgy</button>
               </span>
             </div>
@@ -3868,6 +3869,7 @@ window.SKBQR={matrix:matrix,svg:svg,dataUrl:dataUrl};})();
                 <select id="ehZijde" style="background:#0E1115;color:#fff;border:1px solid #242A33;border-radius:4px;padding:10px 12px;font-size:14.5px;">
                   <option value="voor">Voorkant</option><option value="achter">Achterkant</option>
                 </select>
+                <button class="btn btn-outline" id="ehMarkBtn" onclick="ehboMarkeerSelectie()" disabled>Markeer als geprint</button>
                 <button class="btn btn-primary" id="ehPrintBtn" onclick="ehboPrint()" disabled>Print selectie op Badgy</button>
               </span>
             </div>
@@ -6766,6 +6768,8 @@ function beheerSelectAll(aan){
 function beheerUpdateKnop(){
   const n = BEHEER.gekozen.size, b = document.getElementById('beheerPrintBtn');
   b.disabled = !n; b.textContent = n ? `Print ${n} pasje${n===1?'':'s'} op Badgy` : 'Print selectie op Badgy';
+  const mb = document.getElementById('beheerMarkBtn');
+  if(mb){ const terug = document.getElementById('beheerPasFilter').value === 'done'; mb.disabled = !n; mb.textContent = terug ? (n ? `${n} terugzetten naar te printen` : 'Terug naar te printen') : (n ? `Markeer ${n} als geprint` : 'Markeer als geprint'); }
   const all = document.getElementById('beheerPasAll'); const zicht = (BEHEER.zichtbaar||[]).filter(p=>p.token && !p.revokedAt);
   all.checked = zicht.length > 0 && zicht.every(p => BEHEER.gekozen.has(p.token));
 }
@@ -6780,6 +6784,12 @@ function beheerPrintSelectie(){
   document.getElementById('beheerPasConfirm').style.display = '';
 }
 function beheerVerbergConfirm(){ document.getElementById('beheerPasConfirm').style.display = 'none'; }
+function beheerMarkeerSelectie(){
+  const tokens = BEHEER.lijst.filter(p => p.token && !p.revokedAt && BEHEER.gekozen.has(p.token)).map(p => p.token);
+  if(!tokens.length) return;
+  BEHEER.laatstGeprint = tokens;
+  beheerMarkeer(document.getElementById('beheerPasFilter').value === 'done');
+}
 async function beheerMarkeer(undo){
   const tokens = BEHEER.laatstGeprint || [];
   if(!tokens.length) return;
@@ -6788,7 +6798,7 @@ async function beheerMarkeer(undo){
     const nu = new Date().toISOString();
     BEHEER.lijst.forEach(p => { if(tokens.includes(p.token)) p.pasPrintedAt = undo ? null : nu; });
     BEHEER.gekozen.clear(); beheerVerbergConfirm(); beheerRenderAlles();
-    beheerToon(`${tokens.length} pasje${tokens.length===1?'':'s'} gemarkeerd als geprint.`);
+    beheerToon(`${tokens.length} pasje${tokens.length===1?'':'s'} ${undo ? 'teruggezet naar te printen' : 'gemarkeerd als geprint'}.`);
   }catch(e){ beheerToon(e.message, true); }
 }
 
@@ -6905,6 +6915,8 @@ function ehboSelectAll(aan){
 function ehboUpdateKnop(){
   const n = EHBO.gekozen.size, b = document.getElementById('ehPrintBtn');
   b.disabled = !n; b.textContent = n ? 'Print ' + n + ' pasje' + (n === 1 ? '' : 's') + ' op Badgy' : 'Print selectie op Badgy';
+  const mb = document.getElementById('ehMarkBtn');
+  if(mb){ const terug = document.getElementById('ehFilter').value === 'done'; mb.disabled = !n; mb.textContent = terug ? (n ? n + ' terugzetten naar te printen' : 'Terug naar te printen') : (n ? 'Markeer ' + n + ' als geprint' : 'Markeer als geprint'); }
   const zicht = (EHBO.zichtbaar || []).filter(p => !p.revokedAt);
   document.getElementById('ehAll').checked = zicht.length > 0 && zicht.every(p => EHBO.gekozen.has(p.id));
 }
@@ -7115,6 +7127,12 @@ function ehboPrint(){
     document.getElementById('ehConfirm').style.display = '';
   }
 }
+function ehboMarkeerSelectie(){
+  const ids = EHBO.lijst.filter(p => !p.revokedAt && EHBO.gekozen.has(p.id)).map(p => p.id);
+  if(!ids.length) return;
+  EHBO.laatstGeprint = ids;
+  ehboMarkeer(document.getElementById('ehFilter').value === 'done');
+}
 async function ehboMarkeer(undo){
   const ids = EHBO.laatstGeprint || [];
   if(!ids.length) return;
@@ -7123,7 +7141,7 @@ async function ehboMarkeer(undo){
     const nu = new Date().toISOString();
     EHBO.lijst.forEach(p => { if(ids.includes(p.id)) p.pasPrintedAt = undo ? null : nu; });
     EHBO.gekozen.clear(); document.getElementById('ehConfirm').style.display = 'none'; ehboRenderLijst();
-    ehboMsg(ids.length + ' EHBO-pasje' + (ids.length === 1 ? '' : 's') + ' gemarkeerd als geprint.');
+    ehboMsg(ids.length + ' EHBO-pasje' + (ids.length === 1 ? '' : 's') + (undo ? ' teruggezet naar te printen.' : ' gemarkeerd als geprint.'));
   }catch(e){ ehboMsg(e.message, true); }
 }
 
