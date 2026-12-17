@@ -6722,9 +6722,9 @@ function beheerRij(p, metCheck){
   const check = metCheck ? `<input type="checkbox" class="bh-chk" data-token="${id}" ${BEHEER.gekozen.has(p.token)?'checked':''} onchange="beheerKies(this)" ${!p.token?'disabled title="Geen deelnemersrecord"':(p.revokedAt?'disabled title="Ingetrokken"':'')}>` : '';
   const intrek = p.revokedAt ? `<span class="bh-tag ingetrokken" title="${beheerEsc(p.revokeReason || '')}">Ingetrokken ${beheerEsc(formatDateNL(p.revokedAt))}</span>` : '';
   const intrekKnop = (st==='passed' && p.token && p.certNumber) ? (p.revokedAt ? `<button type="button" onclick="bhvIntrekken('${id}', true)">Herstellen</button>` : `<button type="button" class="bh-intrek" onclick="bhvIntrekken('${id}', false)">Intrekken</button>`) : '';
-  const nieuwKnop = (st==='passed' && p.token && p.pasNumber && !p.revokedAt) ? `<button type="button" onclick="bhvNieuwPas('${id}')" title="Pasje kwijt: nieuw pasje en het oude blokkeren">Nieuw pasje</button>` : '';
+  const nieuwKnop = (st==='passed' && p.token && p.certNumber && !p.revokedAt) ? `<button type="button" onclick="bhvNieuwPas('${id}')" title="Pasje kwijt: nieuw pasje en het oude blokkeren">Nieuw pasje</button>` : '';
   const hist = Array.isArray(p.pasHistorie) ? p.pasHistorie : [];
-  const blokInfo = hist.length ? `<span>Geblokkeerd: ${hist.map(h => beheerEsc(h.pasNumber) + ' (' + beheerEsc(formatDateNL(h.vervangenAt)) + (h.reden ? ', ' + beheerEsc(h.reden) : '') + ')').join(' · ')}</span>` : '';
+  const blokInfo = hist.length ? `<span>Geblokkeerd: ${hist.map(h => beheerEsc(h.pasNumber || 'digitale pas') + ' (' + beheerEsc(formatDateNL(h.vervangenAt)) + (h.reden ? ', ' + beheerEsc(h.reden) : '') + ')').join(' · ')}</span>` : '';
   const geprint = p.revokedAt ? '' : p.pasPrintedAt ? `<span class="bh-tag ok">Geprint ${beheerEsc(formatDateNL(p.pasPrintedAt))}</span>` : (p.pasNumber ? '<span class="bh-tag todo">Te printen</span>' : '');
   const score = (st==='passed' || st==='failed') && p.pct!=null ? ` ${beheerEsc(p.pct)}%` : '';
   const reden = (p.revokedAt && p.revokeReason) ? `<span>Reden intrekking: ${beheerEsc(p.revokeReason)}</span>` : '';
@@ -7273,15 +7273,16 @@ async function bhvIntrekken(token, herstel){
 async function bhvNieuwPas(token){
   const p = BEHEER.lijst.find(x => x.token === token); if(!p) return;
   const naam = ((p.first||'') + ' ' + (p.last||'')).trim();
-  const reden = prompt('Nieuw BHV-pasje voor ' + naam + '.\n\nHet oude pasje (' + p.pasNumber + ') wordt direct geblokkeerd: de QR-check en de oude digitale pas tonen daarna "Geblokkeerd — pasje vervangen". Het certificaat blijft geldig. Het nieuwe pasje krijgt een nieuw pasnummer en een nieuwe QR-code en komt in de printlijst.\n\nReden (alleen intern, bijv. kwijt / gestolen):', 'Kwijt');
+  const oud = p.pasNumber ? 'Het oude pasje (' + p.pasNumber + ')' : 'De huidige QR-code / digitale pas';
+  const reden = prompt('Nieuw BHV-pasje voor ' + naam + '.\n\n' + oud + ' wordt direct geblokkeerd: de QR-check en de oude digitale pas tonen daarna "Geblokkeerd — pasje vervangen". Het certificaat blijft geldig. Het nieuwe pasje krijgt een nieuw pasnummer en een nieuwe QR-code en komt in de printlijst.\n\nReden (alleen intern, bijv. kwijt / gestolen):', 'Kwijt');
   if(reden === null) return;
   const adres = p.buyerEmail || p.email || p.orderEmail || '';
   const mail = !!adres && confirm('Certificaatmail met de nieuwe digitale pas ook versturen naar ' + adres + '?\n\n(OK = mailen, Annuleren = niet mailen)');
   try{
     const r = await beheerApi('vervangPas', { soort:'bhv', id: token, reden, sendMail: mail });
-    BEHEER.lijst.forEach(x => { if(x.token === token){ x.pasNumber = r.pasNumber; x.verifyCode = r.verifyCode; x.pasHistorie = r.pasHistorie; x.pasPrintedAt = null; } });
+    BEHEER.lijst.forEach(x => { if(x.token === token){ x.pasNumber = r.pasNumber; x.withPasje = r.withPasje; x.verifyCode = r.verifyCode; x.pasHistorie = r.pasHistorie; x.pasPrintedAt = null; } });
     beheerRenderAlles();
-    beheerToon('Oud pasje ' + r.oudPasNumber + ' geblokkeerd. Nieuw pasje ' + r.pasNumber + ' staat bij "Te printen".' + (mail ? (r.mailSent ? ' Mail verstuurd.' : ' Niet gemaild: ' + (r.mailReason || '')) : ''), mail && !r.mailSent);
+    beheerToon((r.oudPasNumber ? 'Oud pasje ' + r.oudPasNumber : 'Oude QR-code') + ' geblokkeerd. Nieuw pasje ' + r.pasNumber + ' staat bij "Te printen".' + (mail ? (r.mailSent ? ' Mail verstuurd.' : ' Niet gemaild: ' + (r.mailReason || '')) : ''), mail && !r.mailSent);
   }catch(e){ beheerToon(e.message, true); }
 }
 async function beheerMailOpnieuw(token, el){

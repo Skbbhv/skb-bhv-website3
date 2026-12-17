@@ -376,14 +376,16 @@ export default async function handler(req, res) {
       if (rec.revokedAt) return res.status(409).json({ error: 'Deze pas is ingetrokken. Herstel hem eerst voordat je een nieuw pasje aanvraagt.' });
       const oudNr = soort === 'ehbo' ? rec.ehboNumber : rec.pasNumber;
       if (soort === 'bhv' && (rec.status !== 'passed' || !rec.certNumber)) return res.status(409).json({ error: 'Deze deelnemer heeft geen certificaat.' });
-      if (!oudNr || !rec.verifyCode) return res.status(409).json({ error: 'Er is nog geen pasje uitgegeven om te vervangen.' });
+      if (soort === 'ehbo' && (!oudNr || !rec.verifyCode)) return res.status(409).json({ error: 'Er is nog geen pasje uitgegeven om te vervangen.' });
+      if (soort === 'bhv' && !rec.verifyCode) rec.verifyCode = await newVerifyCode(id); // oudere records zonder code
       const nu = new Date().toISOString();
       const reden = String(body.reden || '').trim().slice(0, 200) || null;
       const oudCode = rec.verifyCode;
       let nieuwNr, nieuwCode;
       if (soort === 'ehbo') { nieuwNr = await issueEhboNumber(id); nieuwCode = await newEhboVerifyCode(id); }
       else { nieuwNr = await issuePasNumber(); nieuwCode = await newVerifyCode(id); }
-      rec.pasHistorie = [...(Array.isArray(rec.pasHistorie) ? rec.pasHistorie : []), { pasNumber: oudNr, verifyCode: oudCode, vervangenAt: nu, reden }].slice(-10);
+      if (soort === 'bhv') rec.withPasje = true;
+      rec.pasHistorie = [...(Array.isArray(rec.pasHistorie) ? rec.pasHistorie : []), { pasNumber: oudNr || null, verifyCode: oudCode, vervangenAt: nu, reden }].slice(-10);
       if (soort === 'ehbo') rec.ehboNumber = nieuwNr; else rec.pasNumber = nieuwNr;
       rec.verifyCode = nieuwCode;
       rec.pasPrintedAt = null; // komt terug in de printlijst
@@ -405,8 +407,8 @@ export default async function handler(req, res) {
           if (soort === 'ehbo' && mail.sent) { rec.certMailAt = new Date().toISOString(); await kv.update(key, rec); }
         } catch (e) { console.error('mail na nieuw pasje mislukt:', e); mail = { sent: false, reason: 'Versturen mislukt.' }; }
       }
-      return res.status(200).json({ ok: true, pasNumber: nieuwNr, verifyCode: nieuwCode, oudPasNumber: oudNr,
-        pasHistorie: rec.pasHistorie, mailSent: !!mail.sent, mailReason: mail.reason || null });
+      return res.status(200).json({ ok: true, pasNumber: nieuwNr, verifyCode: nieuwCode, oudPasNumber: oudNr || null,
+        withPasje: !!rec.withPasje, pasHistorie: rec.pasHistorie, mailSent: !!mail.sent, mailReason: mail.reason || null });
     }
 
     if (body.action === 'resendCert') {
